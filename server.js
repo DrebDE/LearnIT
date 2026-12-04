@@ -31,6 +31,14 @@ import {
   runQuizStage,
   splitStudyText
 } from './lib/ai-bundle.js';
+import {
+  buildAnkiTsv,
+  buildExamMarkdown,
+  buildFullReviewerMarkdown,
+  buildOfflineHtmlPack,
+  buildStudyBundleZipBuffer,
+  safeFilename
+} from './lib/bundle-export.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, 'public');
@@ -78,7 +86,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json({ limit: '4mb' }));
+app.use(express.json({ limit: '8mb' }));
 
 // Strictly serve ONLY /public so server.js, lib/, package.json, .env, and supabase/ are never exposed
 app.use(express.static(publicDir, { dotfiles: 'ignore', index: 'index.html' }));
@@ -365,9 +373,58 @@ app.get('/api/search', rateLimit('search', { windowMs: 60_000, max: 35 }), requi
 // ---------------------------------------------------------------------------
 // Guarded Document Extraction (Magic Bytes + ZIP-Bomb Check + PHI Redaction)
 // ---------------------------------------------------------------------------
+/**
+ * Cleans noisy PDF / slide text before sending to study bundle stages:
+ * removes broken hyphen line wraps, control chars, repeated page headers/footers,
+ * and excessive whitespace while preserving Page N: / Slide N: markers.
+ */
+export function cleanExtractedText(rawText) {
+  const normalized = String(rawText || '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
+    .replace(/([A-Za-z])-\n([a-z])/g, '$1$2');
+
+  const lines = normalized.split('\n');
+  const freq = new Map();
+  for (const line of lines) {
+    const t = line.trim();
+    if (
+      t.length >= 4 &&
+      t.length <= 95 &&
+      !/^(?:Page|Slide)\s+\d+:/i.test(t) &&
+      !/^#+\s/.test(t)
+    ) {
+      const key = t.replace(/\d+/g, '#').toLowerCase();
+      freq.set(key, (freq.get(key) || 0) + 1);
+    }
+  }
+
+  const repeated = new Set();
+  for (const [k, count] of freq.entries()) {
+    if (count >= 4) repeated.add(k);
+  }
+
+  const kept = [];
+  for (const line of lines) {
+    const t = line.trim();
+    if (!t) {
+      if (kept.length && kept[kept.length - 1] !== '') kept.push('');
+      continue;
+    }
+    if (t.length <= 95 && !/^(?:Page|Slide)\s+\d+:/i.test(t)) {
+      const key = t.replace(/\d+/g, '#').toLowerCase();
+      if (repeated.has(key)) continue;
+      if (/^(?:page\s*)?\d+\s*(?:of\s*\d+)?$/i.test(t)) continue;
+    }
+    kept.push(t.replace(/[ \t]{2,}/g, ' '));
+  }
+
+  return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 app.post(
   '/api/extract',
-  rateLimit('extract', { windowMs: 15 * 60_000, max: 10 }),
+  rateLimit('extract', { windowMs: 15 * 60_000, max: 15 }),
   requireGuardTicket,
   express.raw({ type: 'application/octet-stream', limit: '52mb' }),
   async (req, res) => {
@@ -378,16 +435,37 @@ app.post(
 
       const buffer = req.body;
       let text = '';
+      let pageCount = 0;
+      let unitLabel = 'Page';
+
       if (check.ext === '.txt' || check.ext === '.md') {
         text = buffer.toString('utf8');
       } else if (check.ext === '.pdf') {
-        const result = await pdfParse(buffer, {
+        const pageChunks = [];
+        await pdfParse(buffer, {
           pagerender: async (page) => {
             const content = await page.getTextContent();
-            return `Page ${page.pageIndex + 1}: ${content.items.map((item) => item.str).join(' ')}`;
+            let lastY = null;
+            let pageLines = '';
+            for (const item of content.items) {
+              const str = String(item.str || '');
+              if (!str) continue;
+              const y = item.transform?.[5];
+              if (lastY !== null && typeof y === 'number' && Math.abs(y - lastY) > 4) {
+                pageLines += '\n' + str;
+              } else {
+                pageLines += (pageLines && !pageLines.endsWith(' ') && !pageLines.endsWith('\n') ? ' ' : '') + str;
+              }
+              if (typeof y === 'number') lastY = y;
+            }
+            const formatted = `Page ${page.pageIndex + 1}:\n${pageLines.trim()}`;
+            pageChunks.push(formatted);
+            return formatted;
           }
         });
-        text = result.text;
+        pageCount = pageChunks.length;
+        unitLabel = 'Page';
+        text = pageChunks.join('\n\n');
       } else if (check.ext === '.docx') {
         const zip = await JSZip.loadAsync(buffer);
         await verifyZipSafety(zip);
@@ -411,31 +489,40 @@ app.post(
               .replace(/&apos;/g, "'")
           );
           if (parts.length) {
-            pieces.push(`${slide.replace(/^ppt\/slides\/slide/, 'Slide ').replace('.xml', '')}: ${parts.join(' ')}`);
+            pieces.push(`${slide.replace(/^ppt\/slides\/slide/, 'Slide ').replace('.xml', '')}:\n${parts.join(' ')}`);
           }
         }
+        pageCount = pieces.length;
+        unitLabel = 'Slide';
         text = pieces.join('\n\n');
       }
 
-      if (!text.trim()) {
+      const rawCharCount = text.length;
+      const cleanedText = cleanExtractedText(text);
+
+      if (!cleanedText.trim()) {
         return res.status(422).json({
           error: 'No readable text could be extracted from this file. If it is a scanned PDF image, copy/paste text or OCR it first.'
         });
       }
 
-      const maxChars = 260_000;
-      const truncated = text.length > maxChars;
-      const workingText = truncated ? text.slice(0, maxChars) : text;
+      const maxChars = 500_000;
+      const truncated = cleanedText.length > maxChars;
+      const workingText = truncated ? cleanedText.slice(0, maxChars) : cleanedText;
 
       // Run automatic PHI / PII scan & redaction and injection check
       const phiReport = scanAndRedactPHI(workingText);
       const injectionCheck = inspectPromptInjection(phiReport.redactedText);
-      const chunks = splitStudyText(phiReport.redactedText);
+      const chunks = splitStudyText(phiReport.redactedText, 34000);
       const words = phiReport.redactedText.split(/\s+/).filter(Boolean).length;
 
       return res.json({
         text: phiReport.redactedText,
         truncated,
+        pageCount,
+        unitLabel,
+        rawCharCount,
+        cleanedSavedChars: Math.max(0, rawCharCount - cleanedText.length),
         charCount: phiReport.redactedText.length,
         wordCount: words,
         chunksEstimated: chunks.length,
@@ -459,11 +546,11 @@ app.post('/api/guardrails/scan', rateLimit('scan', { windowMs: 60_000, max: 40 }
   const raw = String(req.body?.text || '');
   if (!raw.trim()) return res.status(400).json({ error: 'Provide text to scan.' });
   const fields = normalizeStudyFields(req.body?.fields);
-  const clipped = raw.slice(0, 260_000);
+  const clipped = cleanExtractedText(raw).slice(0, 500_000);
   const phiReport = scanAndRedactPHI(clipped);
   const injection = inspectPromptInjection(phiReport.redactedText);
   const scope = evaluateStudyScope(phiReport.redactedText, fields, '', { isDocument: true });
-  const chunks = splitStudyText(phiReport.redactedText);
+  const chunks = splitStudyText(phiReport.redactedText, 34000);
 
   res.json({
     redactedText: phiReport.redactedText,
@@ -625,8 +712,8 @@ app.post(
     if (rawSource.trim().length < 40) {
       return res.status(400).json({ error: 'Provide at least 40 characters of study material to build a bundle.' });
     }
-    if (rawSource.length > 260_000) {
-      return res.status(413).json({ error: 'Material exceeds the maximum processing size.' });
+    if (rawSource.length > 500_000) {
+      return res.status(413).json({ error: 'Material exceeds the maximum processing size (500,000 characters). Select a smaller page range.' });
     }
 
     // Automatic PHI scrubbing & domain check
@@ -640,12 +727,14 @@ app.post(
       if (stage === 'distill') {
         const chunkIndex = Math.max(0, Number(req.body?.chunkIndex) || 0);
         const totalChunks = Math.max(1, Number(req.body?.totalChunks) || 1);
+        const compress = Boolean(req.body?.compress);
         const result = await runDistillStage({
           fields,
-          chunkText: phi.redactedText.slice(0, 32000),
+          chunkText: phi.redactedText.slice(0, compress ? 68000 : 44000),
           chunkIndex,
           totalChunks,
-          title
+          title,
+          compress
         });
         return res.json({ ...result, redactions: phi.redactions });
       }
@@ -750,6 +839,49 @@ app.post(
     }
   }
 );
+
+// ---------------------------------------------------------------------------
+// Complete Study Bundle Download Endpoint (.zip, .html, .md, .tsv, .json)
+// ---------------------------------------------------------------------------
+app.post('/api/bundle/export', rateLimit('export', { windowMs: 60_000, max: 30 }), requireGuardTicket, async (req, res) => {
+  const bundle = req.body?.bundle;
+  const format = String(req.body?.format || 'zip').toLowerCase();
+  if (!bundle || typeof bundle !== 'object' || (!bundle.reviewer && !(bundle.flashcards || []).length)) {
+    return res.status(400).json({ error: 'Provide a valid study bundle to download.' });
+  }
+  const base = safeFilename(bundle.deckTitle || bundle.title || 'learnit-study-bundle');
+
+  try {
+    if (format === 'zip') {
+      const { filename, buffer } = await buildStudyBundleZipBuffer(bundle);
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      return res.send(buffer);
+    }
+    if (format === 'html') {
+      const html = buildOfflineHtmlPack(bundle);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${base}_Study_Pack.html"`);
+      return res.send(html);
+    }
+    if (format === 'md') {
+      const md = buildFullReviewerMarkdown(bundle) + '\n\n---\n\n' + buildExamMarkdown(bundle);
+      res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${base}_Full_Bundle.md"`);
+      return res.send(md);
+    }
+    if (format === 'anki') {
+      const tsv = buildAnkiTsv(bundle);
+      res.setHeader('Content-Type', 'text/tab-separated-values; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${base}_Anki.tsv"`);
+      return res.send(tsv);
+    }
+    return res.status(400).json({ error: 'Unsupported export format.' });
+  } catch (error) {
+    console.error('[Export] Bundle export failed:', error.message);
+    return res.status(500).json({ error: 'Could not package study bundle for download.' });
+  }
+});
 
 // ---------------------------------------------------------------------------
 // Backwards-Compatible Guarded /api/ai Endpoint

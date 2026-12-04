@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import JSZip from 'jszip';
 
 import {
   auditAiOutput,
@@ -11,8 +12,13 @@ import {
   validateUploadedFile,
   wrapUntrustedContent
 } from '../lib/guardrails.js';
-import { parseJsonSafe, repairInvalidJsonEscapes, splitStudyText } from '../lib/ai-bundle.js';
-import { app } from '../server.js';
+import {
+  parseJsonSafe,
+  repairInvalidJsonEscapes,
+  salvageJsonArrayItems,
+  splitStudyText
+} from '../lib/ai-bundle.js';
+import { app, cleanExtractedText } from '../server.js';
 
 // ---------------------------------------------------------------------------
 // 1. Unit Tests: Guardrails Engine
@@ -121,13 +127,48 @@ test('Post-LLM output auditor scrubs leaked tokens and flags ungrounded citation
   assert.ok(audited.warnings.length >= 2);
 });
 
-test('AI JSON parser repairs broken escapes, markdown fences, and trailing commas', () => {
+test('AI JSON parser repairs broken escapes, markdown fences, trailing commas, and salvages truncated arrays', () => {
   const broken = '```json\n{"reviewer": "Pathway \\alpha -> \\beta\\nLine 2", "items": [1, 2,],}\n```';
   const parsed = parseJsonSafe(broken);
   assert.ok(parsed.reviewer.includes('Pathway'));
   assert.deepEqual(parsed.items, [1, 2]);
   assert.ok(repairInvalidJsonEscapes('{"a":"\\x"}').includes('\\\\x'));
   assert.ok(splitStudyText('Sentence one. '.repeat(3000), 10000).length > 1);
+
+  const truncatedBatch =
+    '{"flashcards":[' +
+    '{"front":"What is Km?","back":"Substrate concentration at 1/2 Vmax","hint":"Affinity","tag":"Enzymes","difficulty":"foundation","cardType":"mechanism","sourceRef":"Page 1"},' +
+    '{"front":"What happens in competitive inhibition?","back":"Km increases while Vmax stays constant.","hint":"Same Vmax","tag":"Enzymes","difficulty":"board","cardType":"comparison","sourceRef":"Page 2"},' +
+    '{"front":"Cut off mid-card...","back":"unterminated string';
+  const salvaged = salvageJsonArrayItems(truncatedBatch, 'flashcards');
+  assert.equal(salvaged.length, 2, 'Should salvage both complete flashcard objects before truncation');
+  assert.equal(salvaged[0].front, 'What is Km?');
+  assert.equal(salvaged[1].tag, 'Enzymes');
+});
+
+test('Large-PDF text cleaner strips repeated headers/footers and fixes hyphen line wraps while keeping Page markers', () => {
+  const noisy = [
+    'Page 1:',
+    'Hematology Lecture Series — Confidential',
+    'Erythropoie-\nsis occurs in the bone marrow.',
+    '1 of 5',
+    'Page 2:',
+    'Hematology Lecture Series — Confidential',
+    'Reticulocytes mature within 24 hours.',
+    '2 of 5',
+    'Page 3:',
+    'Hematology Lecture Series — Confidential',
+    'Iron is transported by transferrin.',
+    '3 of 5',
+    'Page 4:',
+    'Hematology Lecture Series — Confidential',
+    'Ferritin reflects iron stores.',
+    '4 of 5'
+  ].join('\n');
+  const cleaned = cleanExtractedText(noisy);
+  assert.ok(!cleaned.includes('Hematology Lecture Series — Confidential'), 'Repeated header should be stripped');
+  assert.ok(cleaned.includes('Erythropoiesis occurs in the bone marrow.'), 'Hyphenated wrap should be joined');
+  assert.ok(cleaned.includes('Page 1:') && cleaned.includes('Page 4:'), 'Page markers must be preserved');
 });
 
 // ---------------------------------------------------------------------------
@@ -250,6 +291,78 @@ test('HTTP integration: security headers, static isolation, guardrails endpoints
     assert.ok(drugJson.results.length > 0, 'Expected live results for aspirin');
     assert.equal(drugJson.compound?.formula, 'C9H8O4', `Expected PubChem formula C9H8O4, got ${drugJson.compound?.formula}`);
     assert.ok(Boolean(drugJson.fdaDrug?.genericName), 'Expected OpenFDA drug monograph for aspirin');
+
+    // 10. Study Bundle Download Endpoint (.zip, .html, .md, .tsv)
+    const sampleBundle = {
+      deckTitle: 'Acid-Base & ABG Mastery',
+      field: 'Pre-Med Core · MLS',
+      examStyle: 'board',
+      reviewer: '## Core Equation\n\nHenderson-Hasselbalch links pH, HCO3-, and PaCO2.',
+      plainLanguage: 'Think of lungs controlling CO2 and kidneys controlling bicarbonate.',
+      highYieldPearls: [{ title: 'Winter Formula', tag: 'ABG', detail: 'Expected PaCO2 = 1.5(HCO3-) + 8 +/- 2.' }],
+      commonTraps: [{ trap: 'Normal pH means no disorder.', correction: 'Mixed disorders can normalize pH.' }],
+      keyTerms: [{ term: 'Anion Gap', definition: 'Na - (Cl + HCO3)', context: 'Normal 8-12 mEq/L' }],
+      flashcards: [
+        {
+          front: 'Formula for Anion Gap?',
+          back: 'Na+ - (Cl- + HCO3-)',
+          hint: 'Cations minus measured anions',
+          tag: 'ABG',
+          difficulty: 'foundation',
+          cardType: 'calculation',
+          sourceRef: 'Page 1'
+        }
+      ],
+      hardQuiz: [
+        {
+          vignette: 'A student reviews a lab panel with Na 140, Cl 100, HCO3 12.',
+          question: 'What is the calculated anion gap?',
+          options: ['12 mEq/L', '20 mEq/L', '28 mEq/L', '40 mEq/L'],
+          answer: 2,
+          explanation: '140 - (100 + 12) = 28 mEq/L, indicating a high anion gap metabolic acidosis.',
+          distractorNotes: ['Normal gap', 'Too low', 'Correct: 140 - 112 = 28', 'Omitted HCO3'],
+          bloomLevel: 'Apply',
+          topicTag: 'Anion Gap',
+          sourceRef: 'Page 1'
+        }
+      ]
+    };
+
+    const zipRes = await fetch(`${base}/api/bundle/export`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ format: 'zip', bundle: sampleBundle })
+    });
+    assert.equal(zipRes.status, 200);
+    assert.ok(zipRes.headers.get('content-type')?.includes('application/zip'));
+    const zipBuf = Buffer.from(await zipRes.arrayBuffer());
+    assert.equal(zipBuf[0], 0x50);
+    assert.equal(zipBuf[1], 0x4b);
+    const loadedZip = await JSZip.loadAsync(zipBuf);
+    const zipFiles = Object.keys(loadedZip.files);
+    assert.ok(zipFiles.some((f) => f.endsWith('01_Offline_Study_Pack.html')), 'ZIP missing offline HTML pack');
+    assert.ok(zipFiles.some((f) => f.endsWith('02_Teaching_Reviewer.md')), 'ZIP missing reviewer markdown');
+    assert.ok(zipFiles.some((f) => f.endsWith('03_Flashcards_Anki.tsv')), 'ZIP missing Anki TSV');
+    assert.ok(zipFiles.some((f) => f.endsWith('04_Practice_Exam_and_Key.md')), 'ZIP missing exam markdown');
+    assert.ok(zipFiles.some((f) => f.endsWith('05_LearnIT_Deck_Backup.json')), 'ZIP missing JSON backup');
+
+    const htmlRes = await fetch(`${base}/api/bundle/export`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ format: 'html', bundle: sampleBundle })
+    });
+    assert.equal(htmlRes.status, 200);
+    const htmlPack = await htmlRes.text();
+    assert.ok(htmlPack.includes('Acid-Base &amp; ABG Mastery') && htmlPack.includes('Formula for Anion Gap?'));
+
+    const mdRes = await fetch(`${base}/api/bundle/export`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ format: 'md', bundle: sampleBundle })
+    });
+    assert.equal(mdRes.status, 200);
+    const mdPack = await mdRes.text();
+    assert.ok(mdPack.includes('Winter Formula') && mdPack.includes('Answer Key'));
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

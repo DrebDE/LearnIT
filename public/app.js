@@ -41,7 +41,8 @@ const SVG_ICONS = {
   shuffle: '<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>'
 };
 
 function svgIcon(name, cls = 'ico-xs') {
@@ -152,6 +153,8 @@ let currentMaterialId = '';
 let currentFile = '';
 let currentDeckTitle = '';
 let uploadedText = '';
+let extractedPages = [];
+let extractedUnitLabel = 'Page';
 let currentGuardrailReport = null;
 let currentBundle = null;
 let activeStudioTab = 'overview';
@@ -1166,16 +1169,65 @@ function setPipelineStage(stageName, state, etaText = '') {
   });
 }
 
+function parseDocumentPages(text) {
+  const src = String(text || '');
+  const parts = src.split(/(?=^(?:Page|Slide)\s+\d+:)/m).map((p) => p.trim()).filter(Boolean);
+  if (parts.length <= 1 || !/^(?:Page|Slide)\s+\d+:/i.test(parts[0])) return [];
+  return parts;
+}
+
+function getActiveSourceText() {
+  if (extractedPages.length > 1) {
+    const startInput = $('#pageRangeStart');
+    const endInput = $('#pageRangeEnd');
+    const total = extractedPages.length;
+    let from = Math.max(1, Math.min(total, Number(startInput?.value) || 1));
+    let to = Math.max(from, Math.min(total, Number(endInput?.value) || total));
+    return extractedPages.slice(from - 1, to).join('\n\n');
+  }
+  return uploadedText;
+}
+
+function updatePageRangeInfo() {
+  const wrap = $('#pageRangeWrap');
+  if (!wrap) return;
+  if (extractedPages.length <= 1) {
+    wrap.hidden = true;
+    return;
+  }
+  wrap.hidden = false;
+  const total = extractedPages.length;
+  const startEl = $('#pageRangeStart');
+  const endEl = $('#pageRangeEnd');
+  const from = Math.max(1, Math.min(total, Number(startEl?.value) || 1));
+  const to = Math.max(from, Math.min(total, Number(endEl?.value) || total));
+  const slice = extractedPages.slice(from - 1, to).join('\n\n');
+  const words = slice.split(/\s+/).filter(Boolean).length;
+  const chunks = clientSplitChunks(slice, 34000).length;
+  const label = extractedUnitLabel === 'Slide' ? 'slides' : 'pages';
+  const count = to - from + 1;
+  const longHint = chunks > 3 ? ' · Tip: select a smaller range for faster, deeper notes.' : '';
+  if ($('#pageRangeLabel')) {
+    $('#pageRangeLabel').textContent = `${extractedUnitLabel} Range (${total} ${label} detected — optional)`;
+  }
+  if ($('#pageRangeInfo')) {
+    $('#pageRangeInfo').textContent = `${count} ${label} · ${words.toLocaleString()} words (${chunks} ${chunks === 1 ? 'section' : 'sections'})${longHint}`;
+  }
+}
+
 async function handleFileUpload(file) {
   if (!file) return;
   currentGuide = null;
   uploadedText = '';
+  extractedPages = [];
+  extractedUnitLabel = 'Page';
   currentBundle = null;
   currentMaterialId = '';
   currentFile = file.name;
   currentDeckTitle = file.name.replace(/\.[^.]+$/, '');
   $('#deckTitle').value = currentDeckTitle;
   $('#fileActions').hidden = true;
+  if ($('#pageRangeWrap')) $('#pageRangeWrap').hidden = true;
   $('#bundleWorkspace').hidden = true;
   $('#bundlePipeline').hidden = true;
   renderGuardrailBanner(null);
@@ -1192,11 +1244,35 @@ async function handleFileUpload(file) {
     if (!res.ok) throw new Error(data.error || 'File extraction failed.');
 
     uploadedText = data.text;
+    extractedUnitLabel = data.unitLabel || 'Page';
+    extractedPages = parseDocumentPages(uploadedText);
+    if (extractedPages.length > 1) {
+      const startEl = $('#pageRangeStart');
+      const endEl = $('#pageRangeEnd');
+      if (startEl) {
+        startEl.min = '1';
+        startEl.max = String(extractedPages.length);
+        startEl.value = '1';
+      }
+      if (endEl) {
+        endEl.min = '1';
+        endEl.max = String(extractedPages.length);
+        endEl.value = String(extractedPages.length);
+      }
+    }
+    updatePageRangeInfo();
+
     currentGuardrailReport = data.guardrails || { hadPHI: false, redactions: [] };
     renderGuardrailBanner(currentGuardrailReport);
     $('#fileActions').hidden = false;
     $('#makeReviewer').textContent = 'Create Study Bundle';
-    $('#fileStatus').textContent = `Extracted ${Number(data.wordCount || 0).toLocaleString()} words from ${file.name}.`;
+
+    const parts = [`Extracted ${Number(data.wordCount || 0).toLocaleString()} words`];
+    if (extractedPages.length > 1) parts.push(`across ${extractedPages.length} ${extractedUnitLabel.toLowerCase()}s`);
+    parts.push(`from ${file.name}.`);
+    if (data.cleanedSavedChars > 500) parts.push('Cleaned repeated headers & extra whitespace.');
+    if (data.truncated) parts.push('Large file trimmed to the first 500,000 characters — use the range picker if studying later chapters.');
+    $('#fileStatus').textContent = parts.join(' ');
   } catch (err) {
     $('#fileStatus').textContent = err.message || 'File extraction failed.';
   }
@@ -1220,6 +1296,8 @@ async function handlePastedNotes() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Scan failed.');
     uploadedText = data.redactedText;
+    extractedPages = [];
+    if ($('#pageRangeWrap')) $('#pageRangeWrap').hidden = true;
     currentFile = title + '.txt';
     currentDeckTitle = title;
     currentMaterialId = '';
@@ -1235,7 +1313,7 @@ async function handlePastedNotes() {
   }
 }
 
-function clientSplitChunks(text, maxChars = 26000) {
+function clientSplitChunks(text, maxChars = 34000) {
   const source = String(text || '').trim();
   const chunks = [];
   let start = 0;
@@ -1244,7 +1322,7 @@ function clientSplitChunks(text, maxChars = 26000) {
     if (end < source.length) {
       for (const sep of ['\n\n', '\n', '. ']) {
         const b = source.lastIndexOf(sep, end);
-        if (b > start + maxChars * 0.65) {
+        if (b > start + maxChars * 0.62) {
           end = b + sep.length;
           break;
         }
@@ -1269,7 +1347,8 @@ async function callBundleStage(payload) {
 }
 
 async function generateStudyBundle() {
-  if (!uploadedText) {
+  const sourceForRun = getActiveSourceText();
+  if (!sourceForRun || sourceForRun.trim().length < 40) {
     toast('Upload a lecture file or paste study notes first.');
     return;
   }
@@ -1297,6 +1376,7 @@ async function generateStudyBundle() {
   const selectedPrograms = PROGRAMS.filter((p) => scopes.includes(p.field));
   const curriculumTopics = selectedPrograms.flatMap((p) => p.topics.map((t) => t[0]));
   const previousQuestions = (currentBundle?.flashcards || []).map((c) => c.front);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   try {
     setPipelineStage('scan', 'active', 'Step 1 of 5 · Checking notes');
@@ -1306,12 +1386,13 @@ async function generateStudyBundle() {
       throw new Error('Study bundle generation is not enabled on this server yet. Try “Load Sample Deck” to explore the workspace.');
     }
 
-    // Stage 2: Distill long documents if multi-chunk
-    const chunks = clientSplitChunks(uploadedText, 26000);
-    let workingSource = uploadedText;
+    // Stage 2: Hierarchical Map-Reduce for large multi-chapter PDFs
+    const chunks = clientSplitChunks(sourceForRun, 34000);
+    let workingSource = sourceForRun;
     if (chunks.length > 1) {
       const notes = [];
       for (let i = 0; i < chunks.length; i += 1) {
+        if (i > 0) await sleep(1200);
         setPipelineStage('distill', 'active', `Step 2 of 5 · Reading section ${i + 1} of ${chunks.length}`);
         const d = await callBundleStage({
           stage: 'distill',
@@ -1324,6 +1405,32 @@ async function generateStudyBundle() {
         notes.push(d.notes);
       }
       workingSource = notes.join('\n\n');
+
+      // Level-2 synthesis if distilled notes are still huge so late-chapter pages are never truncated
+      if (workingSource.length > 52000) {
+        const metaChunks = clientSplitChunks(workingSource, 55000);
+        const condensed = [];
+        for (let m = 0; m < metaChunks.length; m += 1) {
+          await sleep(1000);
+          setPipelineStage(
+            'distill',
+            'active',
+            `Step 2 of 5 · Merging master notes (${m + 1}/${metaChunks.length})`
+          );
+          const merged = await callBundleStage({
+            stage: 'distill',
+            compress: true,
+            fields: scopes,
+            title: deckTitle,
+            sourceText: metaChunks[m],
+            chunkIndex: m,
+            totalChunks: metaChunks.length
+          });
+          condensed.push(merged.notes);
+        }
+        workingSource = condensed.join('\n\n');
+      }
+      await sleep(900);
     } else {
       setPipelineStage('distill', 'done', 'Step 2 of 5 · Notes organized');
     }
@@ -1340,7 +1447,8 @@ async function generateStudyBundle() {
       emphasis
     });
 
-    // Stage 4: Active-Recall Flashcards
+    // Stage 4: Active-Recall Flashcards (automatically sub-batched on server for large counts)
+    if (chunks.length > 1) await sleep(800);
     setPipelineStage('flashcards', 'active', `Step 4 of 5 · Creating ${flashcardCount} flashcards`);
     const cardsRes = await callBundleStage({
       stage: 'flashcards',
@@ -1353,7 +1461,8 @@ async function generateStudyBundle() {
       emphasis
     });
 
-    // Stage 5: Exam Quiz
+    // Stage 5: Exam Quiz (automatically sub-batched on server for large counts)
+    if (chunks.length > 1) await sleep(800);
     setPipelineStage('quiz', 'active', `Step 5 of 5 · Building ${quizCount} exam questions`);
     const quizRes = await callBundleStage({
       stage: 'quiz',
@@ -1381,7 +1490,7 @@ async function generateStudyBundle() {
       field: scopes.join(' · ') || 'Pre-Med Core',
       savedAt: new Date().toISOString(),
       examStyle,
-      source: uploadedText,
+      source: sourceForRun,
       reviewer: core.reviewer,
       plainLanguage: core.plainLanguage,
       highYieldPearls: core.highYieldPearls || [],
@@ -1399,7 +1508,7 @@ async function generateStudyBundle() {
         warnings: core.auditWarnings || [],
         groundingStatus: (core.auditWarnings || []).length
           ? 'Completed with verification advisories — inspect notes below'
-          : 'Passed PHI, Scope & Citation Grounding Audit'
+          : 'Passed privacy, scope & source check'
       }
     };
 
@@ -1414,7 +1523,7 @@ async function generateStudyBundle() {
     toast(err.message || 'Bundle generation paused.');
   } finally {
     btn.disabled = false;
-    btn.textContent = currentBundle ? 'Regenerate Fresh Bundle' : 'Generate Full Study Bundle';
+    btn.textContent = currentBundle ? 'Regenerate Bundle' : 'Create Study Bundle';
   }
 }
 
@@ -2016,10 +2125,10 @@ function renderSourceTab() {
 }
 
 // ---------------------------------------------------------------------------
-// Exports: Anki (.tsv), Markdown (.md), Print/Save PDF
+// Complete Study Bundle Downloads (.zip, .html, .pdf, .md, .tsv, .json) & Import
 // ---------------------------------------------------------------------------
 function downloadBlob(filename, content, mime = 'text/plain;charset=utf-8') {
-  const blob = new Blob([content], { type: mime });
+  const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -2027,7 +2136,15 @@ function downloadBlob(filename, content, mime = 'text/plain;charset=utf-8') {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function bundleSlug(deck) {
+  return String(deck?.deckTitle || deck?.title || 'learnit-bundle')
+    .replace(/[^a-z0-9-_]+/gi, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_|_$/g, '')
+    .slice(0, 64) || 'learnit-bundle';
 }
 
 function exportDeckToAnki(deck = currentBundle) {
@@ -2045,42 +2162,228 @@ function exportDeckToAnki(deck = currentBundle) {
       .join(' ');
     return `${front}\t${back}\t${tags}`;
   });
-  const slug = (deck.deckTitle || 'learnit-deck').replace(/[^a-z0-9-_]+/gi, '_').slice(0, 60);
-  downloadBlob(`${slug}_anki.tsv`, rows.join('\n'), 'text/tab-separated-values;charset=utf-8');
-  toast('Exported Anki deck (.tsv) — import in Anki with Tab delimiter + Allow HTML');
+  downloadBlob(`${bundleSlug(deck)}_Anki.tsv`, rows.join('\n'), 'text/tab-separated-values;charset=utf-8');
+  toast('Downloaded Anki deck (.tsv)');
 }
 
-function exportReviewerMarkdown() {
-  if (!currentBundle) return;
-  const pearls = (currentBundle.highYieldPearls || []).map((p) => `- **${p.title}** (${p.tag}): ${p.detail}`).join('\n');
-  const md = [
-    `# ${currentDeckTitle}`,
-    `> Track: ${currentBundle.field || 'Pre-Med Core'} · Educational study reviewer generated in LearnIT Pre-Med Studio`,
-    '',
-    pearls ? `## High-Yield Exam Pearls\n\n${pearls}\n` : '',
-    `## Detailed Teaching Reviewer\n\n${currentBundle.reviewer || ''}`,
-    '',
-    `## Plain-Language Walkthrough\n\n${currentBundle.plainLanguage || ''}`
-  ].join('\n');
-  const slug = currentDeckTitle.replace(/[^a-z0-9-_]+/gi, '_').slice(0, 60);
-  downloadBlob(`${slug}_reviewer.md`, md, 'text/markdown;charset=utf-8');
-  toast('Downloaded reviewer Markdown (.md)');
+function exportDeckJson(deck = currentBundle) {
+  if (!deck) return;
+  const payload = {
+    schema: 'learnit-bundle-v2',
+    exportedAt: new Date().toISOString(),
+    deckTitle: deck.deckTitle || deck.title || 'Study Bundle',
+    title: deck.title || deck.deckTitle || 'Study Bundle',
+    field: deck.field || 'Pre-Med Core',
+    examStyle: deck.examStyle || 'undergrad',
+    reviewer: deck.reviewer || '',
+    plainLanguage: deck.plainLanguage || '',
+    highYieldPearls: deck.highYieldPearls || [],
+    commonTraps: deck.commonTraps || [],
+    keyTerms: deck.keyTerms || [],
+    conceptOutline: deck.conceptOutline || [],
+    missingTopics: deck.missingTopics || [],
+    flashcards: deck.flashcards || [],
+    hardQuiz: deck.hardQuiz || []
+  };
+  downloadBlob(`${bundleSlug(deck)}_LearnIT_Deck.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+  toast('Downloaded shareable deck backup (.json)');
 }
 
-function printReviewerPdf() {
-  if (!currentBundle) return;
-  switchStudioTab('reviewer');
+function printFullBundlePdf(deck = currentBundle) {
+  if (!deck) return;
+  const sheet = $('#fullBundlePrintArea');
+  if (!sheet) return;
+  const title = deck.deckTitle || deck.title || 'Study Bundle';
+  const letters = ['A', 'B', 'C', 'D'];
+  const reviewerHtml = renderRichMarkdown(deck.reviewer || '').html;
+  const plainHtml = renderRichMarkdown(deck.plainLanguage || '').html;
+
+  const outlineHtml = (deck.conceptOutline || []).length
+    ? `<h2>Concept Map Outline</h2><div class="pb-grid">${deck.conceptOutline
+        .map((o, i) => `<div class="pb-box"><b>0${i + 1}. ${esc(o.heading)}</b><br>${esc(o.summary)}</div>`)
+        .join('')}</div>`
+    : '';
+
+  const pearlsHtml = (deck.highYieldPearls || []).length
+    ? `<h2>High-Yield Pearls</h2><div class="pb-grid">${deck.highYieldPearls
+        .map((p) => `<div class="pb-box"><b>${esc(p.title)}</b>${p.tag ? ` <small>(${esc(p.tag)})</small>` : ''}<br>${esc(p.detail)}</div>`)
+        .join('')}</div>`
+    : '';
+
+  const trapsHtml = (deck.commonTraps || []).length
+    ? `<h2>Common Exam Traps</h2>${deck.commonTraps
+        .map((t) => `<div class="pb-trap"><b>Trap:</b> ${esc(t.trap)}<br><b>Fix:</b> ${esc(t.correction)}</div>`)
+        .join('')}`
+    : '';
+
+  const termsHtml = (deck.keyTerms || []).length
+    ? `<h2>Key Terms</h2><table><thead><tr><th>Term</th><th>Definition</th></tr></thead><tbody>${deck.keyTerms
+        .map((k) => `<tr><td><b>${esc(k.term)}</b></td><td>${esc(k.definition)}${k.context ? `<br><i>${esc(k.context)}</i>` : ''}</td></tr>`)
+        .join('')}</tbody></table>`
+    : '';
+
+  const cardsHtml = (deck.flashcards || []).length
+    ? `<h2 class="pb-break">Active-Recall Flashcards (${deck.flashcards.length})</h2>${deck.flashcards
+        .map(
+          (c, i) => `
+          <div class="pb-card">
+            <b>Card ${i + 1}${c.tag ? ` · ${esc(c.tag)}` : ''}:</b> ${esc(c.front)}<br>
+            <b>Answer:</b> ${esc(c.back)}
+            ${c.hint ? `<br><i>Hint: ${esc(c.hint)}</i>` : ''}
+          </div>`
+        )
+        .join('')}`
+    : '';
+
+  const quizQsHtml = (deck.hardQuiz || []).length
+    ? `<h2 class="pb-break">Practice Exam (${deck.hardQuiz.length} Questions)</h2>${deck.hardQuiz
+        .map(
+          (q, i) => `
+          <div class="pb-q">
+            <b>Question ${i + 1}${q.topicTag ? ` · ${esc(q.topicTag)}` : ''}</b>
+            ${q.vignette ? `<p style="margin:4px 0;font-style:italic;">${esc(q.vignette)}</p>` : ''}
+            <p style="margin:4px 0 6px;">${esc(q.question)}</p>
+            <div>${(q.options || []).map((o, j) => `<div><b>${letters[j]}.</b> ${esc(o)}</div>`).join('')}</div>
+          </div>`
+        )
+        .join('')}`
+    : '';
+
+  const quizKeyHtml = (deck.hardQuiz || []).length
+    ? `<h2 class="pb-break">Practice Exam — Answer Key &amp; Rationales</h2>${deck.hardQuiz
+        .map(
+          (q, i) => `
+          <div class="pb-card">
+            <b>Q${i + 1} · Answer ${letters[Number(q.answer) || 0]}:</b> ${esc(q.explanation)}
+            ${Array.isArray(q.distractorNotes) && q.distractorNotes.length === 4
+              ? `<div style="margin-top:4px;font-size:9pt;">${q.distractorNotes
+                  .map((n, j) => `<div><b>${letters[j]}:</b> ${esc(n)}</div>`)
+                  .join('')}</div>`
+              : ''}
+          </div>`
+        )
+        .join('')}`
+    : '';
+
+  sheet.innerHTML = `
+    <h1>${esc(title)}</h1>
+    <p class="pb-meta">${esc(deck.field || 'Pre-Med Core')} · ${(deck.flashcards || []).length} Flashcards · ${(deck.hardQuiz || []).length} Practice Questions · LearnIT Study Bundle</p>
+    ${outlineHtml}
+    ${pearlsHtml}
+    ${trapsHtml}
+    ${termsHtml}
+    ${reviewerHtml ? `<h2 class="pb-break">Detailed Teaching Reviewer</h2><div>${reviewerHtml}</div>` : ''}
+    ${plainHtml ? `<h2>Plain-Language Walkthrough</h2><div>${plainHtml}</div>` : ''}
+    ${cardsHtml}
+    ${quizQsHtml}
+    ${quizKeyHtml}`;
+  sheet.hidden = false;
+
   const prevTitle = document.title;
-  document.title = `${currentDeckTitle} — LearnIT Reviewer`;
-  document.body.classList.add('printing-reviewer');
+  document.title = `${title} — LearnIT Study Bundle`;
+  document.body.classList.add('printing-full-bundle');
   const cleanup = () => {
-    document.body.classList.remove('printing-reviewer');
+    document.body.classList.remove('printing-full-bundle');
+    sheet.hidden = true;
+    sheet.innerHTML = '';
     document.title = prevTitle;
   };
   window.addEventListener('afterprint', cleanup, { once: true });
   toast('Select “Save as PDF” in your print dialog.');
   window.print();
   setTimeout(cleanup, 60000);
+}
+
+async function downloadStudyBundle(deck = currentBundle, format = 'zip') {
+  if (!deck) {
+    toast('Open or build a study bundle first.');
+    return;
+  }
+  if (format === 'pdf') return printFullBundlePdf(deck);
+  if (format === 'json') return exportDeckJson(deck);
+
+  const labelMap = {
+    zip: 'complete study bundle (.zip)',
+    html: 'offline study pack (.html)',
+    md: 'full Markdown notes (.md)',
+    anki: 'Anki deck (.tsv)'
+  };
+  toast(`Preparing ${labelMap[format] || 'download'}…`);
+
+  try {
+    await ensureSecurityTicket();
+    // Omit oversized raw source text to keep export payload snappy & well under body limits
+    const { source: _omitSource, ...exportDeck } = deck;
+    const res = await fetch('/api/bundle/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ format, bundle: exportDeck })
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Could not download bundle.');
+    }
+    const blob = await res.blob();
+    const extMap = { zip: '_Study_Bundle.zip', html: '_Study_Pack.html', md: '_Full_Bundle.md', anki: '_Anki.tsv' };
+    downloadBlob(`${bundleSlug(deck)}${extMap[format] || '.zip'}`, blob);
+    toast(`Downloaded ${labelMap[format] || 'study bundle'}`);
+  } catch (err) {
+    if (format === 'anki') {
+      exportDeckToAnki(deck);
+      return;
+    }
+    toast(err.message || 'Download failed.');
+  }
+}
+
+function closeDownloadMenu() {
+  const menu = $('#downloadDropdown');
+  const btn = $('#downloadMenuBtn');
+  if (menu) menu.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+async function handleImportDeckFile(file) {
+  if (!file) return;
+  try {
+    const raw = await file.text();
+    const parsed = JSON.parse(raw);
+    const hasContent = Boolean(String(parsed?.reviewer || '').trim() || (Array.isArray(parsed?.flashcards) && parsed.flashcards.length));
+    if (!parsed || typeof parsed !== 'object' || !hasContent) {
+      throw new Error('This JSON file does not look like a LearnIT study bundle.');
+    }
+    const deckTitle = String(parsed.deckTitle || parsed.title || file.name.replace(/\.json$/i, '')).slice(0, 100);
+    const imported = {
+      id: 'deck-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      ownerId: libraryUserId(),
+      title: String(parsed.title || deckTitle).slice(0, 120),
+      deckTitle,
+      field: String(parsed.field || 'Pre-Med Core').slice(0, 80),
+      savedAt: new Date().toISOString(),
+      examStyle: parsed.examStyle || 'undergrad',
+      source: String(parsed.source || '').slice(0, 200000),
+      reviewer: String(parsed.reviewer || ''),
+      plainLanguage: String(parsed.plainLanguage || ''),
+      highYieldPearls: Array.isArray(parsed.highYieldPearls) ? parsed.highYieldPearls : [],
+      commonTraps: Array.isArray(parsed.commonTraps) ? parsed.commonTraps : [],
+      keyTerms: Array.isArray(parsed.keyTerms) ? parsed.keyTerms : [],
+      conceptOutline: Array.isArray(parsed.conceptOutline) ? parsed.conceptOutline : [],
+      missingTopics: Array.isArray(parsed.missingTopics) ? parsed.missingTopics : [],
+      flashcards: Array.isArray(parsed.flashcards) ? parsed.flashcards : [],
+      hardQuiz: Array.isArray(parsed.hardQuiz) ? parsed.hardQuiz : [],
+      knownCards: [],
+      srsProgress: {},
+      auditReport: { hadPHI: false, redactions: [], warnings: [], groundingStatus: 'Imported from LearnIT backup (.json)' }
+    };
+    await persistMaterial(imported);
+    currentMaterialId = imported.id;
+    navigate('upload');
+    openBundleInStudio(imported, 'overview');
+    $('#bundleWorkspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(`Imported “${deckTitle}” (${imported.flashcards.length} cards)`);
+  } catch (err) {
+    toast(err.message || 'Could not import deck file.');
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -2690,8 +2993,9 @@ function renderDecks() {
             <button type="button" class="primary" data-deck-open="${esc(d.id)}" data-deck-tab="cards">Study Cards</button>
             <button type="button" class="secondary" data-deck-open="${esc(d.id)}" data-deck-tab="quiz">Exam Quiz</button>
             <button type="button" class="text-button" data-deck-open="${esc(d.id)}" data-deck-tab="reviewer">Reviewer</button>
-            <button type="button" class="text-button" data-deck-anki="${esc(d.id)}">Export Anki</button>
-            <button type="button" class="text-button" style="color:var(--danger);grid-column:1/-1;justify-self:end;" data-delete-material="${esc(d.id)}">Delete Deck</button>
+            <button type="button" class="text-button" data-deck-zip="${esc(d.id)}">${svgIcon('download')} Download (.zip)</button>
+            <button type="button" class="text-button" data-deck-anki="${esc(d.id)}">Anki (.tsv)</button>
+            <button type="button" class="text-button" style="color:var(--danger);justify-self:end;" data-delete-material="${esc(d.id)}">Delete</button>
           </div>
         </div>
       </article>`;
@@ -3234,10 +3538,19 @@ if (dropzone) {
   });
 }
 $('#fileInput')?.addEventListener('change', (e) => handleFileUpload(e.target.files?.[0]));
+$('#pageRangeStart')?.addEventListener('input', updatePageRangeInfo);
+$('#pageRangeEnd')?.addEventListener('input', updatePageRangeInfo);
+$('#pageRangeResetBtn')?.addEventListener('click', () => {
+  if (!extractedPages.length) return;
+  if ($('#pageRangeStart')) $('#pageRangeStart').value = '1';
+  if ($('#pageRangeEnd')) $('#pageRangeEnd').value = String(extractedPages.length);
+  updatePageRangeInfo();
+});
 $('#usePastedNotesBtn')?.addEventListener('click', handlePastedNotes);
 $('#makeReviewer')?.addEventListener('click', generateStudyBundle);
 $('#removeFile')?.addEventListener('click', () => {
   uploadedText = '';
+  extractedPages = [];
   currentFile = '';
   currentDeckTitle = '';
   currentBundle = null;
@@ -3245,16 +3558,28 @@ $('#removeFile')?.addEventListener('click', () => {
   $('#fileInput').value = '';
   $('#pasteNotesInput').value = '';
   $('#fileActions').hidden = true;
+  if ($('#pageRangeWrap')) $('#pageRangeWrap').hidden = true;
   $('#bundleWorkspace').hidden = true;
   $('#bundlePipeline').hidden = true;
   renderGuardrailBanner(null);
   $('#fileStatus').textContent = 'Source cleared.';
 });
 
-// Bundle Export & Ask Lumi Actions
-$('#exportAnkiBtn')?.addEventListener('click', () => exportDeckToAnki(currentBundle));
-$('#exportMdBtn')?.addEventListener('click', exportReviewerMarkdown);
-$('#exportPdfBtn')?.addEventListener('click', printReviewerPdf);
+// Bundle Download Dropdown, JSON Import & Ask Lumi Actions
+$('#downloadMenuBtn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const menu = $('#downloadDropdown');
+  const btn = $('#downloadMenuBtn');
+  if (!menu || !btn) return;
+  const open = menu.hidden;
+  menu.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+});
+$('#importDeckInput')?.addEventListener('change', (e) => {
+  const f = e.target.files?.[0];
+  if (f) handleImportDeckFile(f);
+  e.target.value = '';
+});
 $('#askLumiDeckBtn')?.addEventListener('click', () => {
   navigate('chat');
   refreshLumiContextDropdown();
@@ -3518,6 +3843,17 @@ $('#clearHistory')?.addEventListener('click', () => {
 document.addEventListener('click', async (e) => {
   const t = e.target;
 
+  // Download Bundle Dropdown item or outside-click dismissal
+  const dlBtn = t.closest('[data-download-format]');
+  if (dlBtn) {
+    closeDownloadMenu();
+    downloadStudyBundle(currentBundle, dlBtn.dataset.downloadFormat);
+    return;
+  }
+  if (!t.closest('#downloadMenuWrap')) {
+    closeDownloadMenu();
+  }
+
   // OAuth Provider Buttons
   const oauth = t.closest('[data-oauth-provider]');
   if (oauth) {
@@ -3731,6 +4067,12 @@ document.addEventListener('click', async (e) => {
     }
     return;
   }
+  const deckZip = t.closest('[data-deck-zip]');
+  if (deckZip) {
+    const d = savedMaterials.find((x) => x.id === deckZip.dataset.deckZip);
+    if (d) downloadStudyBundle(d, 'zip');
+    return;
+  }
   const deckAnki = t.closest('[data-deck-anki]');
   if (deckAnki) {
     const d = savedMaterials.find((x) => x.id === deckAnki.dataset.deckAnki);
@@ -3821,6 +4163,7 @@ document.addEventListener('keydown', (e) => {
   }
 
   if (e.key === 'Escape') {
+    closeDownloadMenu();
     closeLabDrawer();
     setMobileNavOpen(false);
     hideGlossaryPopover();

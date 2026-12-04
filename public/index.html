@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=premed-v2.2">
+  <link rel="stylesheet" href="/styles.css?v=premed-v2.3">
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -368,6 +368,20 @@
                 <input class="field-input" id="deckTitle" type="text" maxlength="80" placeholder="e.g. Hematology Lecture 3">
               </div>
 
+              <div class="config-field full-span" id="pageRangeWrap" hidden>
+                <label id="pageRangeLabel" for="pageRangeStart">Page Range (optional — great for long files)</label>
+                <div class="page-range-row">
+                  <div class="page-range-inputs">
+                    <span>From</span>
+                    <input class="field-input compact-num" id="pageRangeStart" type="number" min="1" value="1" aria-label="Start page or slide">
+                    <span>to</span>
+                    <input class="field-input compact-num" id="pageRangeEnd" type="number" min="1" value="1" aria-label="End page or slide">
+                    <button type="button" class="text-button" id="pageRangeResetBtn">All</button>
+                  </div>
+                  <span class="hint" id="pageRangeInfo" style="margin:0;"></span>
+                </div>
+              </div>
+
               <div class="config-field full-span">
                 <label>Difficulty Level</label>
                 <div class="exam-style-group" role="radiogroup" aria-label="Difficulty level">
@@ -453,16 +467,40 @@
             <p id="bundleHeaderMeta" class="hint"></p>
           </div>
           <div class="bundle-export-actions">
-            <button type="button" class="secondary" id="exportPdfBtn">
-              <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-              PDF
-            </button>
-            <button type="button" class="secondary" id="exportAnkiBtn">
-              <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-              Anki (.tsv)
-            </button>
-            <button type="button" class="secondary" id="exportMdBtn">Markdown</button>
-            <button type="button" class="primary" id="askLumiDeckBtn">Ask Lumi</button>
+            <div class="download-menu-wrap" id="downloadMenuWrap">
+              <button type="button" class="primary" id="downloadMenuBtn" aria-expanded="false" aria-haspopup="menu">
+                <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Download Bundle
+                <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="download-dropdown" id="downloadDropdown" role="menu" hidden>
+                <button type="button" class="dl-item" role="menuitem" data-download-format="zip">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                  <span><b>Complete Bundle (.zip)</b><small>Offline HTML, Reviewer, Exam &amp; Key, Anki + JSON</small></span>
+                </button>
+                <button type="button" class="dl-item" role="menuitem" data-download-format="html">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  <span><b>Offline Study Pack (.html)</b><small>Interactive single file — opens offline anywhere</small></span>
+                </button>
+                <button type="button" class="dl-item" role="menuitem" data-download-format="pdf">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                  <span><b>Print / Save Full PDF</b><small>Complete printable pearls, reviewer, cards &amp; exam</small></span>
+                </button>
+                <button type="button" class="dl-item" role="menuitem" data-download-format="md">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span><b>Full Notes &amp; Exam (.md)</b><small>Clean Markdown for Notion, Obsidian, or Docs</small></span>
+                </button>
+                <button type="button" class="dl-item" role="menuitem" data-download-format="anki">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                  <span><b>Anki Flashcards (.tsv)</b><small>Tab-separated deck with hints &amp; tags</small></span>
+                </button>
+                <button type="button" class="dl-item" role="menuitem" data-download-format="json">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>
+                  <span><b>Shareable Backup (.json)</b><small>Re-import into LearnIT on any device</small></span>
+                </button>
+              </div>
+            </div>
+            <button type="button" class="secondary" id="askLumiDeckBtn">Ask Lumi</button>
           </div>
         </header>
 
@@ -566,6 +604,11 @@
         </div>
         <div class="deck-toolbar-right">
           <span id="deckCount" class="deck-count"></span>
+          <label class="secondary" style="cursor:pointer;">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            Import (.json)
+            <input type="file" id="importDeckInput" accept=".json,application/json" hidden>
+          </label>
           <a class="primary deck-add-link" href="#upload">+ New Bundle</a>
         </div>
       </div>
@@ -748,6 +791,7 @@
     </form>
   </dialog>
 
+  <div id="fullBundlePrintArea" class="print-bundle-sheet" hidden></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <footer>
@@ -760,8 +804,8 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="/data/curriculum.js?v=premed-v2.2"></script>
-  <script src="/data/guides.js?v=premed-v2.2"></script>
-  <script src="/app.js?v=premed-v2.2"></script>
+  <script src="/data/curriculum.js?v=premed-v2.3"></script>
+  <script src="/data/guides.js?v=premed-v2.3"></script>
+  <script src="/app.js?v=premed-v2.3"></script>
 </body>
 </html>

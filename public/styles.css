@@ -816,6 +816,13 @@ html[data-theme="black"] .chip.active { color: #042f2e; }
 .config-field.full-span { grid-column: 1 / -1; }
 .config-field > label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
 
+.page-range-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg);
+}
+.page-range-inputs { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--text-soft); }
+.compact-num { width: 78px !important; padding: 6px 8px !important; text-align: center; font-family: var(--font-mono); }
+
 .exam-style-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .style-radio {
   display: flex; align-items: flex-start; gap: 8px; padding: 10px 11px;
@@ -871,7 +878,31 @@ html[data-theme="black"] .chip.active { color: #042f2e; }
 }
 .bundle-badges { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 7px; }
 .bundle-header h2 { margin: 0; font-size: 1.45rem; }
-.bundle-export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.bundle-export-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.download-menu-wrap { position: relative; }
+.download-dropdown {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 65;
+  width: min(320px, calc(100vw - 28px));
+  padding: 6px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  display: grid; gap: 3px;
+}
+.download-dropdown[hidden] { display: none !important; }
+.dl-item {
+  display: flex; align-items: flex-start; gap: 11px; width: 100%; text-align: left;
+  padding: 9px 11px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text);
+  transition: background-color 0.14s ease;
+}
+.dl-item:hover { background: var(--brand-soft); }
+.dl-item .ico { margin-top: 2px; flex: none; color: var(--brand-ink); }
+.dl-item b { display: block; font-size: 13px; color: var(--text); line-height: 1.3; }
+.dl-item small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 1px; }
+@media (max-width: 600px) {
+  .download-dropdown { right: auto; left: 0; }
+}
 
 .studio-tabs {
   display: flex; gap: 4px; overflow-x: auto;
@@ -1361,19 +1392,50 @@ footer {
 }
 
 /* ==========================================================================
-   PRINT / SAVE AS PDF STYLESHEET
+   PRINT / SAVE AS FULL BUNDLE PDF STYLESHEET
    ========================================================================== */
+.print-bundle-sheet { display: none; }
+
 @media print {
-  @page { margin: 16mm; }
-  body.printing-reviewer { background: #fff !important; color: #111 !important; }
-  body.printing-reviewer .study-notice,
-  body.printing-reviewer .top,
-  body.printing-reviewer #studioComposer,
-  body.printing-reviewer .bundle-export-actions,
-  body.printing-reviewer .studio-tabs,
-  body.printing-reviewer .reviewer-toc,
-  body.printing-reviewer footer { display: none !important; }
-  body.printing-reviewer #bundleWorkspace,
-  body.printing-reviewer #tabReviewer { display: block !important; border: 0 !important; padding: 0 !important; }
-  body.printing-reviewer .rich-md { max-width: none !important; color: #111 !important; font-size: 10.5pt !important; }
+  @page { margin: 14mm; }
+  body.printing-full-bundle { background: #fff !important; color: #111 !important; }
+  body.printing-full-bundle > *:not(#fullBundlePrintArea) { display: none !important; }
+  body.printing-full-bundle #fullBundlePrintArea {
+    display: block !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 10pt;
+    line-height: 1.55;
+    color: #111;
+  }
+  #fullBundlePrintArea h1 { font-size: 18pt; margin: 0 0 4px; color: #0f172a; }
+  #fullBundlePrintArea h2 {
+    font-size: 13pt; margin: 18px 0 8px; padding-bottom: 4px;
+    border-bottom: 1.5px solid #cbd5e1; color: #0f766e; page-break-after: avoid;
+  }
+  #fullBundlePrintArea h3 { font-size: 11pt; margin: 12px 0 5px; color: #0f172a; page-break-after: avoid; }
+  #fullBundlePrintArea .pb-meta { font-size: 9pt; color: #475569; margin: 0 0 14px; }
+  #fullBundlePrintArea .pb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  #fullBundlePrintArea .pb-box {
+    border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px;
+    break-inside: avoid; page-break-inside: avoid; background: #fff;
+  }
+  #fullBundlePrintArea .pb-trap {
+    border-left: 3px solid #d97706; background: #fffbeb; padding: 7px 10px;
+    margin-bottom: 7px; break-inside: avoid;
+  }
+  #fullBundlePrintArea .pb-card {
+    border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px;
+    margin-bottom: 8px; break-inside: avoid;
+  }
+  #fullBundlePrintArea .pb-q {
+    border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px 11px;
+    margin-bottom: 10px; break-inside: avoid;
+  }
+  #fullBundlePrintArea .pb-break { page-break-before: always; break-before: page; }
+  #fullBundlePrintArea table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9pt; }
+  #fullBundlePrintArea th, #fullBundlePrintArea td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }
+  #fullBundlePrintArea th { background: #f1f5f9; }
 }
