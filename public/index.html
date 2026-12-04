@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="LearnIT Pre-Med Studio: AI-assisted study bundles, spaced-repetition flashcards, board-style exam simulator, and NIH/OpenStax literature search for Pre-Med, Biology, MLS, Nursing, Psychology, and Pharmacy students.">
+  <meta name="theme-color" content="#0f766e">
+  <title>LearnIT — Pre-Med &amp; Health-Science Study Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/learnit-logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=premed-v2">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <!-- ==================== LOGIN GATE ==================== -->
+  <section id="loginGate" class="login-gate" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <aside class="login-aside">
+        <a class="login-brand" href="#">
+          <img src="/learnit-logo.svg" alt="">
+          <span>LearnIT<small>PRE-MED STUDY STUDIO</small></span>
+        </a>
+        <div class="login-note">
+          <p class="eyebrow">CLINICAL CLARITY · ACTIVE RECALL</p>
+          <h2>Study medicine smarter, one mechanism at a time.</h2>
+          <p>Turn dense lectures into high-yield reviewers, spaced-repetition decks, and board-style vignette quizzes—grounded in NIH, StatPearls, and OpenStax references.</p>
+          <ul class="login-pillars">
+            <li><span>✦</span> Multi-stage AI Study Bundles + Anki export</li>
+            <li><span>🛡</span> Built-in PHI redaction &amp; educational safety guardrails</li>
+            <li><span>🔬</span> Live StatPearls, MedlinePlus, Europe PMC, OpenAlex &amp; PubChem</li>
+          </ul>
+        </div>
+        <div class="login-aside-foot">
+          <span>BUILT FOR PRE-MED &amp; ALLIED HEALTH TRACKS</span>
+          <p>Pre-Med Core (NMAT/MCAT) · Biology · MLS · Nursing · Psychology · Pharmacy</p>
+        </div>
+      </aside>
+
+      <div class="login-form-panel">
+        <p class="eyebrow">YOUR STUDY WORKSPACE</p>
+        <h1 id="loginTitle">Sign in to LearnIT</h1>
+        <p id="loginIntro" class="login-intro">Sync personal study decks across devices, or launch instantly in Guest Preview.</p>
+
+        <label id="loginLegalConsent" class="legal-consent">
+          <input id="loginTerms" form="loginForm" type="checkbox" required>
+          <span>I agree to the <a href="/terms.html">Terms &amp; Conditions</a>, acknowledge the <a href="/privacy.html">Privacy Policy</a>, and understand LearnIT is for <strong>educational study only</strong> (not clinical advice).</span>
+        </label>
+
+        <div id="loginTurnstile" class="turnstile-box" aria-label="Cloudflare security check"></div>
+        <p id="turnstileStatus" class="hint turnstile-status" role="status" aria-live="polite"></p>
+
+        <div class="auth-social-group" aria-label="Sign in with a social account">
+          <button class="social-button" type="button" data-oauth-provider="google">
+            <span class="google-mark" aria-hidden="true">G</span><span>Continue with Google</span>
+          </button>
+          <button class="social-button" type="button" data-oauth-provider="facebook">
+            <span class="facebook-mark" aria-hidden="true">f</span><span>Continue with Facebook</span>
+          </button>
+        </div>
+
+        <form id="loginForm">
+          <div class="auth-divider"><span>OR USE EMAIL</span></div>
+          <label for="loginEmail">Email</label>
+          <input class="account-input" id="loginEmail" type="email" autocomplete="email" placeholder="student@university.edu" required>
+          <label for="loginPassword">Password</label>
+          <input class="account-input" id="loginPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+          <button class="primary full" id="loginSubmit" type="submit" disabled>Sign in</button>
+          <button class="text-button" id="loginToggle" type="button" disabled>New to LearnIT? Create account</button>
+          <button class="primary full" id="loginContinue" type="button" hidden>Continue to LearnIT</button>
+          <button class="secondary full" id="loginGuest" type="button">Continue as Guest Preview</button>
+          <p class="login-legal-links">
+            <a href="/terms.html">Terms &amp; Conditions</a>
+            <a href="/privacy.html">Privacy Policy</a>
+          </p>
+          <p id="loginStatus" class="hint" data-setup="true" role="status" aria-live="polite">Checking account configuration…</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== EDUCATIONAL GUARDRAIL RIBBON ==================== -->
+  <div class="study-notice" role="note">
+    <span class="notice-badge">🛡 EDUCATIONAL ONLY</span>
+    <span>Pre-Med study support · Not clinical diagnosis or medical advice · Automatic PHI redaction active</span>
+    <button type="button" class="notice-link" id="openGuardrailsInfo">View guardrails</button>
+  </div>
+
+  <!-- ==================== STICKY APP HEADER ==================== -->
+  <header class="top">
+    <a class="brand" href="#home">
+      <span class="brandmark"><img src="/learnit-logo.svg" alt=""></span>
+      <span>LearnIT<small>PRE-MED STUDIO</small></span>
+    </a>
+
+    <nav id="mainNav" aria-label="Main navigation">
+      <div class="mobile-nav-head">
+        <b>LearnIT Studio</b>
+        <button type="button" class="mobile-nav-close" id="mobileNavClose" aria-label="Close navigation menu">×</button>
+      </div>
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#subjects" data-nav="subjects">Library</a>
+      <a href="#upload" data-nav="upload">Study Studio</a>
+      <a href="#chat" data-nav="chat">Ask Lumi</a>
+      <a href="#decks" data-nav="decks">My Decks</a>
+      <a href="#history" data-nav="history">History</a>
+    </nav>
+
+    <div class="top-utilities">
+      <button type="button" class="util-btn" id="cmdSearchBtn" title="Quick search (Ctrl+K)" aria-label="Open quick search">
+        <span aria-hidden="true">⌘</span><span class="util-label">Quick Find</span><kbd>Ctrl K</kbd>
+      </button>
+      <button type="button" class="util-btn" id="labDrawerBtn" title="Normal Lab Reference Values" aria-label="Open lab reference values">
+        <span aria-hidden="true">🧪</span><span class="util-label">Lab Values</span>
+      </button>
+      <div class="pomo-pill" id="pomoPill" title="Pomodoro focus timer — click time to start/pause">
+        <button type="button" class="pomo-toggle" id="pomoToggle" aria-label="Start or pause study timer">
+          <span class="pomo-dot" aria-hidden="true"></span>
+          <span id="pomoTime">25:00</span>
+        </button>
+        <button type="button" class="pomo-reset" id="pomoReset" title="Reset or switch 25/50 min" aria-label="Reset timer">↺</button>
+      </div>
+      <button type="button" class="icon-btn" id="themeCycleBtn" title="Switch color scheme" aria-label="Switch color scheme">◐</button>
+      <button type="button" class="icon-btn" id="accountBtn" aria-label="Open account"><span aria-hidden="true">👤</span><span id="accountLabel" class="util-label">Account</span></button>
+      <button type="button" class="icon-btn" id="settingsBtn" aria-label="Open settings" title="Study tracks &amp; appearance">⚙</button>
+      <button type="button" class="icon-btn mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+    </div>
+  </header>
+  <button type="button" class="mobile-nav-backdrop" id="mobileNavBackdrop" aria-label="Close navigation menu" hidden></button>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main id="main">
+    <!-- ========== PAGE 1: HOME / PRE-MED DASHBOARD ========== -->
+    <section id="home" class="page active">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">PRE-MED &amp; ALLIED HEALTH WORKSPACE</p>
+          <h1>Master mechanisms, not just memorization.</h1>
+          <p class="lede">Search peer-reviewed NIH textbooks, StatPearls, MedlinePlus, Europe PMC, OpenAlex &amp; PubChem—or turn any lecture file into a board-grade study bundle.</p>
+          <div class="hero-cta-row">
+            <a class="primary" href="#upload">Open Study Studio</a>
+            <button type="button" class="secondary" id="homeLoadSampleBtn">Try Sample ABG Bundle</button>
+            <a class="ghost-btn" href="#chat">Ask Lumi Tutor →</a>
+          </div>
+        </div>
+
+        <aside class="dashboard-card" aria-label="Your study overview">
+          <div class="dash-head">
+            <span class="eyebrow">TODAY’S STUDY DESK</span>
+            <span class="track-pill" id="dashTrackBadge">All Pre-Med Tracks</span>
+          </div>
+          <div class="dash-metrics">
+            <div class="metric">
+              <strong id="statDecks">0</strong>
+              <span>Saved Decks</span>
+            </div>
+            <div class="metric">
+              <strong id="statDue">0</strong>
+              <span>Cards Due</span>
+            </div>
+            <div class="metric">
+              <strong id="statMastered">0%</strong>
+              <span>Mastery</span>
+            </div>
+            <div class="metric">
+              <strong id="statStreak">1d</strong>
+              <span>Study Streak</span>
+            </div>
+          </div>
+          <div class="dash-foot">
+            <span id="dashAiStatus" class="status-dot">Checking Lumi status…</span>
+            <button type="button" class="text-button" id="dashChangeTracks">Change tracks</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Unified Multi-Source Biomedical Search -->
+      <form id="searchForm" class="search-wrap">
+        <div class="search-head-row">
+          <label for="searchInput">Search biomedical literature, textbooks &amp; compounds</label>
+          <span class="source-badges-inline">StatPearls · MedlinePlus · Europe PMC · OpenAlex · PubMed · PubChem</span>
+        </div>
+        <div class="search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="Try acid-base balance, enzyme kinetics, aspirin, action potential, CBC anemia…">
+          <button type="submit" class="primary">Search Sources</button>
+        </div>
+        <div class="quick-topics" aria-label="High-yield quick searches">
+          <span>High-yield:</span>
+          <button type="button" class="quick-pill" data-quick-search="acid-base balance">Acid-Base &amp; ABG</button>
+          <button type="button" class="quick-pill" data-quick-search="enzyme kinetics">Enzyme Kinetics</button>
+          <button type="button" class="quick-pill" data-quick-search="pharmacokinetics">Pharmacokinetics</button>
+          <button type="button" class="quick-pill" data-quick-search="aspirin">Aspirin (PubChem)</button>
+          <button type="button" class="quick-pill" data-quick-search="hematology anemia">Hematology &amp; CBC</button>
+          <button type="button" class="quick-pill" data-quick-search="action potential">Action Potential</button>
+        </div>
+      </form>
+
+      <!-- Live Multi-Source Search Results -->
+      <section id="researchSection" class="research-section" hidden>
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">VERIFIED BIOMEDICAL INDEXES</p>
+            <h2 id="searchResultsTitle">Search results</h2>
+          </div>
+          <button type="button" class="secondary" id="clearSearchBtn">Clear search</button>
+        </div>
+        <p id="searchStatus" class="hint" aria-live="polite"></p>
+
+        <!-- PubChem Chemical / Drug Quick Card -->
+        <div id="pubchemCard" class="pubchem-card" hidden></div>
+
+        <div id="resultFilters" class="chips" aria-label="Filter results by evidence tier"></div>
+        <div id="searchResultList" class="search-result-list"></div>
+
+        <div class="external-portals-box">
+          <h3>Continue exploring authoritative portals</h3>
+          <div id="sourceSearchLinks" class="source-links"></div>
+        </div>
+        <p class="hint">All search results link directly to their publishers or NIH/academic databases. Verify publication dates, study methods, and your faculty syllabus.</p>
+      </section>
+
+      <!-- High-Yield Built-in Study Guides -->
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">INTERACTIVE STUDY GUIDES · GLOSSARY ENABLED</p>
+          <h2 id="guidesSectionTitle">High-Yield Pre-Med Guides</h2>
+        </div>
+        <a class="text-link" href="#subjects">Explore all 18 guides &amp; curricula →</a>
+      </div>
+      <div id="featuredGuides" class="guide-grid"></div>
+
+      <!-- Curriculum Suggestions -->
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">CURRICULUM BLUEPRINT</p>
+          <h2 id="suggestionTitle">Suggested topics for your selected tracks</h2>
+        </div>
+        <a class="text-link" href="#subjects">View CHED &amp; NMAT/MCAT blueprints →</a>
+      </div>
+      <div id="topicResults" class="topic-grid"></div>
+
+      <div class="disclaimer">
+        <strong>Educational Disclaimer:</strong> LearnIT is built exclusively for pre-med and allied health coursework. Study guides, lab reference intervals, and AI summaries are not clinical guidance or a substitute for licensed professionals or institutional syllabi.
+      </div>
+    </section>
+
+    <!-- ========== PAGE 2: LIBRARY & CURRICULA ========== -->
+    <section id="subjects" class="page">
+      <div class="page-heading">
+        <p class="eyebrow">AUTHORITATIVE PRE-MED LIBRARY</p>
+        <h1>Study Guides, Curricula &amp; Open Textbooks</h1>
+        <p>Browse 18 interactive high-yield guides with hoverable glossary tooltips, explore CHED &amp; NMAT/MCAT topic blueprints, or open peer-reviewed free textbooks.</p>
+      </div>
+
+      <div class="library-tabs" role="tablist" aria-label="Library sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-lib-tab="guides">Interactive Guides (18)</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lib-tab="curricula">Program Blueprints (6)</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lib-tab="textbooks">Open Textbooks</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lib-tab="bookmarks">Reading List (<span id="bookmarkCount">0</span>)</button>
+      </div>
+
+      <div id="subjectFilters" class="chips"></div>
+      <div id="libraryTabContent"></div>
+    </section>
+
+    <!-- ========== PAGE 3: STUDY STUDIO (AI STUDY BUNDLE) ========== -->
+    <section id="upload" class="page">
+      <div class="page-heading studio-heading">
+        <div>
+          <p class="eyebrow">MULTI-STAGE AI STUDY BUNDLE STUDIO</p>
+          <h1>Turn lectures into active-recall mastery</h1>
+          <p>Upload slides/notes or paste lecture text. LearnIT scans for personal/patient identifiers, then orchestrates a multi-stage bundle: teaching reviewer, high-yield pearls, SM-2 flashcards, and board-style exam simulator.</p>
+        </div>
+        <button type="button" class="secondary" id="studioSampleBtn">Load Sample ABG Bundle</button>
+      </div>
+
+      <!-- Ingestion & Config Panel -->
+      <div class="upload-layout" id="studioComposer">
+        <div class="panel">
+          <div class="input-mode-tabs" role="tablist" aria-label="Material input mode">
+            <button type="button" class="seg-btn active" data-input-mode="file">Upload File (PDF / DOCX / PPTX / TXT)</button>
+            <button type="button" class="seg-btn" data-input-mode="paste">Paste Lecture Notes</button>
+          </div>
+
+          <!-- File Upload Mode -->
+          <div id="fileInputPane">
+            <label class="dropzone" id="dropzone" for="fileInput">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <b>Drop your lecture file here, or click to browse</b>
+              <span>Supports PDF, DOCX, PPTX, TXT, and MD up to 50 MB · Magic-byte &amp; PHI checked</span>
+              <input id="fileInput" type="file" accept=".pdf,.docx,.pptx,.txt,.md,application/pdf,text/plain">
+            </label>
+          </div>
+
+          <!-- Paste Notes Mode -->
+          <div id="pasteInputPane" hidden>
+            <label for="pasteTitleInput">Lecture or topic title</label>
+            <input class="field-input" id="pasteTitleInput" type="text" maxlength="80" placeholder="e.g. Renal Physiology — Nephron Transport">
+            <label for="pasteNotesInput">Paste your lecture notes, outline, or textbook excerpt</label>
+            <textarea class="field-textarea" id="pasteNotesInput" rows="7" placeholder="Paste at least a few paragraphs of pre-med or health-science notes here…"></textarea>
+            <div class="paste-actions">
+              <button type="button" class="primary" id="usePastedNotesBtn">Scan &amp; Prepare Notes</button>
+              <span class="hint">Automatically scanned for patient/personal identifiers before AI processing.</span>
+            </div>
+          </div>
+
+          <div id="fileStatus" class="status" role="status" aria-live="polite"></div>
+
+          <!-- Live Guardrail Pre-Check Banner -->
+          <div id="guardrailScanBanner" class="guardrail-banner" hidden></div>
+
+          <!-- Bundle Configuration Controls -->
+          <div id="fileActions" class="bundle-config" hidden>
+            <div class="config-grid">
+              <div class="config-field full-span">
+                <label for="deckTitle">Deck Name</label>
+                <input class="field-input" id="deckTitle" type="text" maxlength="80" placeholder="e.g. Hematology Lecture 3 — Anemias">
+              </div>
+
+              <div class="config-field full-span">
+                <label>Exam Target Rigor</label>
+                <div class="exam-style-group" role="radiogroup" aria-label="Exam target level">
+                  <label class="style-radio">
+                    <input type="radio" name="examStyle" value="undergrad" checked>
+                    <span><b>Undergraduate</b><small>Midterms &amp; Finals</small></span>
+                  </label>
+                  <label class="style-radio">
+                    <input type="radio" name="examStyle" value="board">
+                    <span><b>Licensure / Board</b><small>MTLE · PNLE · PhLE · BLEPP</small></span>
+                  </label>
+                  <label class="style-radio">
+                    <input type="radio" name="examStyle" value="entrance">
+                    <span><b>Med Entrance</b><small>NMAT &amp; MCAT Reasoning</small></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="config-field">
+                <label for="flashcardCount">Flashcards (1–50)</label>
+                <input class="field-input" id="flashcardCount" type="number" min="1" max="50" value="12">
+              </div>
+
+              <div class="config-field">
+                <label for="quizCount">Exam Questions (1–30)</label>
+                <input class="field-input" id="quizCount" type="number" min="1" max="30" value="8">
+              </div>
+
+              <div class="config-field full-span">
+                <label>Study Emphasis (optional)</label>
+                <div class="emphasis-chips">
+                  <label class="check-chip"><input type="checkbox" name="emphasis" value="Mechanisms & Pathways" checked><span>Mechanisms &amp; Pathways</span></label>
+                  <label class="check-chip"><input type="checkbox" name="emphasis" value="Clinical & Lab Correlations" checked><span>Clinical &amp; Lab Links</span></label>
+                  <label class="check-chip"><input type="checkbox" name="emphasis" value="Calculations & Reference Values"><span>Calculations &amp; Values</span></label>
+                  <label class="check-chip"><input type="checkbox" name="emphasis" value="Comparisons & Exam Traps"><span>Comparisons &amp; Traps</span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="output-actions">
+              <button class="primary" id="makeReviewer" type="button">Generate Full Study Bundle</button>
+              <button class="text-button" id="removeFile" type="button">Clear source</button>
+            </div>
+          </div>
+
+          <!-- Multi-Stage Pipeline Progress Tracker -->
+          <div id="bundlePipeline" class="pipeline-box" hidden aria-live="polite">
+            <div class="pipeline-head">
+              <b>Lumi Multi-Stage Study Engine</b>
+              <span id="pipelineEta">Working…</span>
+            </div>
+            <ol class="pipeline-steps" id="pipelineSteps">
+              <li data-stage="scan"><span class="step-dot"></span><div><b>Guardrail &amp; PHI Scan</b><small>Scrubbing identifiers &amp; verifying pre-med scope</small></div></li>
+              <li data-stage="distill"><span class="step-dot"></span><div><b>Document Distillation</b><small>Extracting sections, values &amp; mechanisms</small></div></li>
+              <li data-stage="core"><span class="step-dot"></span><div><b>Teaching Reviewer &amp; High-Yield Core</b><small>Structured reviewer, pearls, traps &amp; curriculum audit</small></div></li>
+              <li data-stage="flashcards"><span class="step-dot"></span><div><b>Active-Recall Flashcards</b><small>Application, comparison &amp; calculation cards with hints</small></div></li>
+              <li data-stage="quiz"><span class="step-dot"></span><div><b>Board-Style Exam Simulator</b><small>Vignette MCQs with option-by-option distractor analysis</small></div></li>
+            </ol>
+          </div>
+        </div>
+
+        <aside class="panel muted-panel studio-sidebar">
+          <div class="sidebar-block">
+            <span class="round-icon" aria-hidden="true">🛡</span>
+            <h3>Active Safety Guardrails</h3>
+            <ul class="guardrail-list">
+              <li><b>Automatic PHI Scrubbing:</b> Emails, phone numbers, patient names, MRNs, and DOBs are masked before reaching any AI model.</li>
+              <li><b>Zero Instruction Hijack:</b> Uploaded files are isolated inside strict untrusted-data boundaries.</li>
+              <li><b>Citation Grounding Audit:</b> Flags any external DOI/PMID/URL not present in your source text.</li>
+              <li><b>Private Library Sync:</b> Signed-in decks sync via Supabase RLS; guest decks stay locally in this browser.</li>
+            </ul>
+            <a class="text-link" href="/privacy.html">Read Privacy Policy →</a>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ==================== TABBED STUDY BUNDLE WORKSPACE ==================== -->
+      <section id="bundleWorkspace" class="bundle-workspace" hidden>
+        <header class="bundle-header">
+          <div class="bundle-title-block">
+            <div class="bundle-badges" id="bundleBadges"></div>
+            <h2 id="bundleHeaderTitle">Study Bundle</h2>
+            <p id="bundleHeaderMeta" class="hint"></p>
+          </div>
+          <div class="bundle-export-actions">
+            <button type="button" class="secondary" id="exportPdfBtn">Print / Save PDF</button>
+            <button type="button" class="secondary" id="exportAnkiBtn">Export Anki (.tsv)</button>
+            <button type="button" class="secondary" id="exportMdBtn">Download .md</button>
+            <button type="button" class="primary" id="askLumiDeckBtn">Ask Lumi about deck</button>
+          </div>
+        </header>
+
+        <nav class="studio-tabs" role="tablist" aria-label="Study bundle sections">
+          <button type="button" class="studio-tab active" role="tab" data-studio-tab="overview">High-Yield &amp; Pearls</button>
+          <button type="button" class="studio-tab" role="tab" data-studio-tab="reviewer">Detailed Reviewer</button>
+          <button type="button" class="studio-tab" role="tab" data-studio-tab="plain">Plain Language</button>
+          <button type="button" class="studio-tab" role="tab" data-studio-tab="cards">Flashcards <span class="tab-pill" id="tabCardCount">0</span></button>
+          <button type="button" class="studio-tab" role="tab" data-studio-tab="quiz">Exam Quiz <span class="tab-pill" id="tabQuizCount">0</span></button>
+          <button type="button" class="studio-tab" role="tab" data-studio-tab="gaps">Curriculum Gaps</button>
+          <button type="button" class="studio-tab" role="tab" data-studio-tab="source">Source Text</button>
+        </nav>
+
+        <div id="tabOverview" class="studio-pane active"></div>
+        <div id="tabReviewer" class="studio-pane" hidden></div>
+        <div id="tabPlain" class="studio-pane" hidden></div>
+        <div id="tabCards" class="studio-pane" hidden></div>
+        <div id="tabQuiz" class="studio-pane" hidden></div>
+        <div id="tabGaps" class="studio-pane" hidden></div>
+        <div id="tabSource" class="studio-pane" hidden></div>
+      </section>
+    </section>
+
+    <!-- ========== PAGE 4: ASK LUMI (GUARDED PRE-MED TUTOR) ========== -->
+    <section id="chat" class="page">
+      <div class="page-heading lumi-chat-heading">
+        <div>
+          <p class="eyebrow">SOCRATIC &amp; HIGH-YIELD PRE-MED TUTOR</p>
+          <h1>Ask Lumi</h1>
+          <p>Choose a study mode, optionally attach a deck or guide as grounded context, and practice reasoning step-by-step.</p>
+        </div>
+        <a class="secondary" href="#upload">Build a study deck from notes →</a>
+      </div>
+
+      <section class="lumi-chat-panel" aria-label="Chat with Lumi">
+        <header class="lumi-chat-topbar">
+          <div class="lumi-chat-identity">
+            <span class="lumi-chat-brandmark"><img src="/lumi-face.svg" alt=""></span>
+            <div>
+              <b>Lumi · Pre-Med Mentor</b>
+              <small id="lumiChatFieldContext">Course focus</small>
+            </div>
+          </div>
+          <div class="lumi-topbar-controls">
+            <label class="context-attach-label">
+              <span class="sr-only">Attach study context</span>
+              <select id="lumiContextSelect" title="Attach a saved deck or guide as grounded context">
+                <option value="">No attached material</option>
+              </select>
+            </label>
+            <button class="text-button" id="clearLumiChat" type="button">Clear chat</button>
+          </div>
+        </header>
+
+        <!-- Study Mode Selector -->
+        <div class="lumi-mode-bar" role="radiogroup" aria-label="Lumi tutoring mode">
+          <span class="mode-bar-label">Study Mode:</span>
+          <button type="button" class="mode-chip active" data-lumi-mode="tutor">Tutor</button>
+          <button type="button" class="mode-chip" data-lumi-mode="socratic">Socratic Coach</button>
+          <button type="button" class="mode-chip" data-lumi-mode="case">Case Vignette</button>
+          <button type="button" class="mode-chip" data-lumi-mode="compare">Compare Table</button>
+          <button type="button" class="mode-chip" data-lumi-mode="highyield">High-Yield Brief</button>
+        </div>
+
+        <div id="lumiChatMessages" class="lumi-chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+        <div class="lumi-chat-prompts" aria-label="Starter prompts">
+          <span>Try asking:</span>
+          <button type="button" data-lumi-prompt="Explain the Henderson-Hasselbalch equation and how Winter's formula detects a mixed acid-base disorder.">Acid-Base &amp; Winter’s</button>
+          <button type="button" data-lumi-prompt="Compare competitive, noncompetitive, and uncompetitive enzyme inhibition on a Lineweaver-Burk plot.">Enzyme Inhibition Table</button>
+          <button type="button" data-lumi-prompt="Give me a fictional pre-med vignette testing iron-deficiency anemia vs thalassemia trait CBC indices. Wait for my answer first.">Practice Vignette</button>
+          <button type="button" data-lumi-prompt="Contrast first-order vs zero-order pharmacokinetics and explain why loading dose depends on Vd.">ADME &amp; Loading Dose</button>
+        </div>
+
+        <form id="lumiChatForm" class="lumi-chat-composer">
+          <label class="sr-only" for="lumiChatInput">Message Lumi</label>
+          <textarea id="lumiChatInput" maxlength="3000" rows="2" placeholder="Ask about a physiological mechanism, lab pattern, drug class, or organic reaction…"></textarea>
+          <button class="primary" id="lumiChatSend" type="submit">Send</button>
+        </form>
+        <p id="lumiChatStatus" class="lumi-chat-status" role="status" aria-live="polite"></p>
+        <p class="lumi-chat-note">🛡 Guardrails active: Pre-Med coursework scope · Automatic PHI redaction · Crisis &amp; clinical-advice boundary · Educational support only, not personal medical care.</p>
+      </section>
+    </section>
+
+    <!-- ========== PAGE 5: MY DECKS ========== -->
+    <section id="decks" class="page">
+      <div class="page-heading deck-page-heading">
+        <p class="eyebrow">SPACED-REPETITION DECK LIBRARY</p>
+        <h1>My Decks</h1>
+        <p>Track mastery progress, see flashcards due for review, export to Anki, and reopen full study bundles across devices.</p>
+      </div>
+      <p id="deckLibraryStatus" class="status" role="status" aria-live="polite"></p>
+
+      <div class="deck-library-toolbar">
+        <div class="deck-search-controls">
+          <input type="search" id="deckSearchInput" class="field-input compact" placeholder="Filter decks by title or track…">
+          <select id="deckSortSelect" class="field-select compact" aria-label="Sort decks">
+            <option value="recent">Sort: Most recent</option>
+            <option value="due">Sort: Most due for review</option>
+            <option value="mastery-asc">Sort: Lowest mastery first</option>
+          </select>
+        </div>
+        <div class="deck-toolbar-right">
+          <span id="deckCount" class="deck-count"></span>
+          <a class="primary deck-add-link" href="#upload">+ New Study Bundle</a>
+        </div>
+      </div>
+
+      <div id="deckGrid" class="deck-grid"></div>
+    </section>
+
+    <!-- ========== PAGE 6: STUDY HISTORY ========== -->
+    <section id="history" class="page">
+      <div class="page-heading">
+        <p class="eyebrow">RECENT ACTIVITY</p>
+        <h1>Study History</h1>
+        <p>Quickly jump back into recently opened pre-med guides, literature searches, and study sets.</p>
+      </div>
+      <div class="section-head">
+        <h2>Recent Guides</h2>
+        <button class="text-button" id="clearHistory" type="button">Clear history</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <div class="history-deck-cta">
+        <p>Your generated study bundles and spaced-repetition flashcards are organized in My Decks.</p>
+        <a class="secondary" href="#decks">Open My Decks →</a>
+      </div>
+    </section>
+
+    <!-- ========== PAGE 7: INTERACTIVE STUDY GUIDE READER ========== -->
+    <section id="study" class="page">
+      <button class="back-link" id="backHome" type="button">← Back to dashboard</button>
+      <article id="studyContent" class="study-content"></article>
+    </section>
+
+    <!-- ========== PAGE 8: STANDALONE AI QUIZ / FLASHCARD TOOL ========== -->
+    <section id="tools" class="page">
+      <button class="back-link" id="backStudy" type="button">← Back to study guide</button>
+      <div id="toolContent"></div>
+    </section>
+  </main>
+
+  <!-- ==================== SLIDE-OVER LAB VALUES REFERENCE DRAWER ==================== -->
+  <aside id="labDrawer" class="lab-drawer" aria-label="Normal Laboratory Reference Values" hidden>
+    <div class="lab-drawer-backdrop" id="labDrawerBackdrop"></div>
+    <div class="lab-drawer-panel">
+      <header class="lab-drawer-head">
+        <div>
+          <p class="eyebrow">EXAM REFERENCE SHEET</p>
+          <h2>Normal Adult Lab Values</h2>
+        </div>
+        <button type="button" class="close-btn" id="closeLabDrawer" aria-label="Close lab values">×</button>
+      </header>
+      <div class="lab-drawer-search">
+        <input type="search" id="labSearchInput" class="field-input" placeholder="Search CBC, pH, PaCO2, K+, ALT, INR, creatinine…">
+        <p class="hint">Typical adult textbook reference intervals for coursework &amp; board study only. Real clinical labs use method-specific ranges.</p>
+      </div>
+      <div id="labValuesBody" class="lab-values-body"></div>
+    </div>
+  </aside>
+
+  <!-- ==================== HOVER / TAP GLOSSARY POPOVER ==================== -->
+  <div id="glossaryPopover" class="glossary-popover" role="tooltip" hidden>
+    <div class="glossary-pop-head">
+      <strong id="glossaryTermTitle"></strong>
+      <span class="glossary-badge">GLOSSARY</span>
+    </div>
+    <p id="glossaryTermDef"></p>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Quick Command Search (Ctrl+K) -->
+  <dialog id="cmdDialog" class="modal cmd-modal">
+    <div class="cmd-head">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" id="cmdInput" placeholder="Jump to a guide, deck, glossary term, lab value, or search biomedical APIs…">
+      <button type="button" class="close-btn" id="closeCmdDialog" aria-label="Close quick search">×</button>
+    </div>
+    <div id="cmdResults" class="cmd-results"></div>
+    <div class="cmd-foot">
+      <span><kbd>Enter</kbd> Open / Search</span>
+      <span><kbd>Esc</kbd> Close</span>
+    </div>
+  </dialog>
+
+  <!-- Guardrails Transparency Modal -->
+  <dialog id="guardrailsDialog" class="modal">
+    <button type="button" class="close-btn modal-close-top" id="closeGuardrailsDialog" aria-label="Close">×</button>
+    <p class="eyebrow">TRANSPARENCY &amp; SAFETY</p>
+    <h2>LearnIT Guardrail Architecture</h2>
+    <p class="modal-intro">Every search, upload, and AI request passes through deterministic safety layers designed for pre-med and allied health education:</p>
+    <div class="guardrail-cards">
+      <div class="g-card"><b>1. Educational-Only Clinical Boundary</b><p>Detects personal symptom assessment, self-harm crisis expressions, and prescribing requests before calling any AI model, directing users to licensed care or verified hotlines.</p></div>
+      <div class="g-card"><b>2. Automatic PHI / PII Redaction</b><p>Automatically masks emails, phone numbers, patient-name labels, MRNs, government/PhilHealth IDs, DOBs, and addresses before text is sent to an AI provider.</p></div>
+      <div class="g-card"><b>3. Prompt-Injection Isolation</b><p>System safety rules live strictly on the server. Uploaded files are wrapped in explicit untrusted-data boundaries and checked for override patterns and file magic bytes.</p></div>
+      <div class="g-card"><b>4. Source-Grounding &amp; Citation Audit</b><p>Study bundles flag any external DOI, PMID, or URL not present in your uploaded notes so hallucinated citations never slip through unnoticed.</p></div>
+    </div>
+  </dialog>
+
+  <!-- Welcome Setup Modal -->
+  <dialog id="welcomeDialog" class="modal">
+    <form method="dialog" id="welcomeForm">
+      <div class="modal-top">
+        <span class="brandmark"><img src="/learnit-logo.svg" alt=""></span>
+        <p class="eyebrow">PERSONALIZE YOUR STUDIO</p>
+      </div>
+      <h2>Which pre-med or health-science tracks are you studying?</h2>
+      <p class="modal-intro">Select one or more tracks to tailor your dashboard, guides, and literature filters.</p>
+      <div id="welcomeFields" class="field-list"></div>
+      <label class="check-row explore">
+        <input type="checkbox" id="exploring">
+        <span><b>I’m exploring all tracks</b><small>Show guides and topics across every pre-med discipline</small></span>
+      </label>
+      <hr>
+      <h3>Choose reading theme</h3>
+      <div class="theme-options">
+        <label><input type="radio" name="theme" value="light" checked><span class="theme-swatch light-swatch"></span>Clinical Light</label>
+        <label><input type="radio" name="theme" value="warm"><span class="theme-swatch warm-swatch"></span>Warm Paper</label>
+        <label><input type="radio" name="theme" value="black"><span class="theme-swatch dark-swatch"></span>Midnight Dark</label>
+      </div>
+      <button class="primary full" id="saveWelcome" type="submit">Enter Study Studio</button>
+    </form>
+  </dialog>
+
+  <!-- Settings Modal -->
+  <dialog id="settingsDialog" class="modal">
+    <form method="dialog" id="settingsForm">
+      <button type="button" class="close-btn modal-close-top" id="closeSettings" aria-label="Close settings">×</button>
+      <p class="eyebrow">WORKSPACE PREFERENCES</p>
+      <h2>Settings</h2>
+      <label class="section-label">Selected Pre-Med Tracks</label>
+      <div id="settingsFields" class="field-list"></div>
+      <label class="check-row explore">
+        <input type="checkbox" id="settingsExploring">
+        <span><b>Show all tracks</b><small>Interdisciplinary pre-med view across all 6 disciplines</small></span>
+      </label>
+      <h3>Reading Theme</h3>
+      <div class="theme-options">
+        <label><input type="radio" name="settingTheme" value="light"><span class="theme-swatch light-swatch"></span>Clinical Light</label>
+        <label><input type="radio" name="settingTheme" value="warm"><span class="theme-swatch warm-swatch"></span>Warm Paper</label>
+        <label><input type="radio" name="settingTheme" value="black"><span class="theme-swatch dark-swatch"></span>Midnight Dark</label>
+      </div>
+      <button class="primary full" id="saveSettings" type="submit">Save preferences</button>
+    </form>
+  </dialog>
+
+  <!-- Account Modal -->
+  <dialog id="accountDialog" class="modal">
+    <form id="accountForm" method="dialog">
+      <button type="button" class="close-btn modal-close-top" id="closeAccount" aria-label="Close account dialog">×</button>
+      <p class="eyebrow">YOUR LEARNIT ACCOUNT</p>
+      <h2 id="accountTitle">Sign in</h2>
+      <p id="accountInfo" class="modal-intro">Create an account to sync your personal study decks across devices.</p>
+      <div class="auth-social-group account-social" aria-label="Sign in with a social account">
+        <button class="social-button" type="button" data-oauth-provider="google"><span class="google-mark" aria-hidden="true">G</span><span>Google</span></button>
+        <button class="social-button" type="button" data-oauth-provider="facebook"><span class="facebook-mark" aria-hidden="true">f</span><span>Facebook</span></button>
+      </div>
+      <div class="auth-divider"><span>OR USE EMAIL</span></div>
+      <label for="accountEmail">Email</label>
+      <input class="account-input" id="accountEmail" type="email" autocomplete="email" required>
+      <label for="accountPassword">Password</label>
+      <input class="account-input" id="accountPassword" type="password" autocomplete="current-password" minlength="8" required>
+      <label id="accountLegalConsent" class="legal-consent">
+        <input id="accountTerms" type="checkbox" required>
+        <span>I agree to the <a href="/terms.html">Terms &amp; Conditions</a> and have read the <a href="/privacy.html">Privacy Policy</a>.</span>
+      </label>
+      <button class="primary full" id="accountSubmit" type="submit">Sign in</button>
+      <button type="button" class="text-button" id="toggleAccountMode">New to LearnIT? Create account</button>
+      <p id="accountStatus" class="hint" role="status" aria-live="polite"></p>
+      <button type="button" class="secondary full" id="signOutBtn" hidden>Sign out</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    <span><strong>LearnIT Pre-Med Studio</strong> · Peer-reviewed references &amp; active recall</span>
+    <span>Educational coursework only · Not clinical advice</span>
+    <nav class="legal-footer-links" aria-label="Legal links">
+      <a href="/terms.html">Terms &amp; Conditions</a>
+      <a href="/privacy.html">Privacy Policy</a>
+    </nav>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="/data/curriculum.js?v=premed-v2"></script>
+  <script src="/data/guides.js?v=premed-v2"></script>
+  <script src="/app.js?v=premed-v2"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LearnIT Pre-Med Studio privacy information covering PHI auto-redaction, local and synced study decks, AI processing, and biomedical literature search.">
+  <title>Privacy Policy · LearnIT Pre-Med Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/learnit-logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=premed-v2">
+</head>
+<body class="authenticated">
+  <header class="legal-header">
+    <div class="legal-header-inner">
+      <a class="brand" href="/"><span class="brandmark"><img src="/learnit-logo.svg" alt=""></span><span>LearnIT<small>PRE-MED STUDIO</small></span></a>
+      <a class="secondary" href="/">Back to LearnIT</a>
+    </div>
+  </header>
+  <main class="legal-main">
+    <article class="legal-article">
+      <p class="eyebrow">LEARNIT / LEGAL</p>
+      <h1>Privacy Policy</h1>
+      <p class="hint" style="margin-bottom:18px;">Effective December 4, 2026 · Version 2.0</p>
+      <p>This policy explains what LearnIT Pre-Med Studio processes when you use the website, how automatic PHI/PII redaction works, and which third-party services are contacted. Privacy questions: <a href="mailto:24ur0307@psu.edu.ph">24ur0307@psu.edu.ph</a>.</p>
+      <nav class="legal-related" aria-label="Related legal information">
+        <a href="/terms.html">Read Terms &amp; Conditions</a>
+        <a href="/">Return to LearnIT</a>
+      </nav>
+      <section>
+        <h2>1. Information LearnIT handles</h2>
+        <ul>
+          <li><strong>Account details:</strong> email address and sign-in tokens when you register or sign in via Supabase Auth (Email, Google, or Facebook).</li>
+          <li><strong>Study preferences &amp; progress:</strong> selected pre-med tracks, theme, reading bookmarks, study streak, spaced-repetition intervals, and local Lumi chat history.</li>
+          <li><strong>Uploaded or pasted study materials:</strong> files selected for text extraction (PDF, DOCX, PPTX, TXT, MD) and generated study bundles (reviewers, flashcards, exam questions).</li>
+          <li><strong>Biomedical search queries:</strong> search keywords and track filters sent to public NIH and academic indexes.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>2. Automatic PHI / PII Redaction &amp; Privacy Guardrails</h2>
+        <p>Before extracted documents, pasted notes, or Ask Lumi chat messages are forwarded to the configured AI provider, LearnIT’s server automatically scans and masks common personal or patient identifiers—including email addresses, phone numbers, government/PhilHealth IDs, labeled patient names, medical record numbers (MRNs), dates of birth, and street addresses.</p>
+        <p>Automated redaction is a safety net, not a substitute for good privacy hygiene. <strong>Never upload real patient records, clinical charts, or confidential personal data.</strong></p>
+      </section>
+      <section>
+        <h2>3. Local Storage &amp; Supabase Cloud Sync</h2>
+        <p>Guest study decks, bookmarks, study history, and Lumi chat history remain in your browser. When Supabase is configured and you sign in, completed study decks and spaced-repetition progress sync to a private <code>learnit_decks</code> table protected by PostgreSQL Row-Level Security (RLS) so only your account can read or modify your decks.</p>
+      </section>
+      <section>
+        <h2>4. Biomedical Search Providers</h2>
+        <p>When you search a topic, LearnIT’s server queries public, open-access biomedical and scholarly APIs: NCBI Bookshelf / StatPearls, PubMed, NIH MedlinePlus, Europe PMC, OpenAlex, and NIH PubChem. Clicking an external result or textbook link (such as OpenStax, WHO, or CDC) opens that third party under its own privacy terms.</p>
+      </section>
+      <section>
+        <h2>5. AI Processing</h2>
+        <p>Study bundle creation and Ask Lumi conversations send sanitized study text through LearnIT’s server to the OpenAI-compatible AI provider configured by the site owner. Files are processed in memory for text extraction and are not permanently stored on the web server’s filesystem.</p>
+      </section>
+      <section>
+        <h2>6. Your Rights &amp; Deletion</h2>
+        <p>You can delete individual decks from My Decks, clear chat history in Ask Lumi, clear bookmarks and history, or clear browser site data at any time. For Philippine Data Privacy Act information, visit the <a href="https://privacy.gov.ph/data-subject-rights/" target="_blank" rel="noopener noreferrer">National Privacy Commission</a>.</p>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <span><strong>LearnIT Pre-Med Studio</strong></span>
+    <span>Educational coursework only · Not clinical advice</span>
+    <nav class="legal-footer-links"><a href="/terms.html">Terms &amp; Conditions</a><a href="/privacy.html" aria-current="page">Privacy Policy</a></nav>
+  </footer>
+</body>
+</html>

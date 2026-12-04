@@ -1,10 +1,10 @@
--- Run once in Supabase Dashboard > SQL Editor to enable account-scoped deck sync.
+-- Run in Supabase Dashboard > SQL Editor to enable account-scoped deck sync (v1 & v2 compatible).
 create table if not exists public.learnit_decks (
   id text primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   title text not null,
   deck_title text not null,
-  field text not null default 'Health sciences',
+  field text not null default 'Pre-Med Core',
   saved_at timestamptz not null default now(),
   source text not null default '',
   reviewer text not null,
@@ -12,8 +12,17 @@ create table if not exists public.learnit_decks (
   missing_topics jsonb not null default '[]'::jsonb,
   flashcards jsonb not null default '[]'::jsonb,
   hard_quiz jsonb not null default '[]'::jsonb,
-  known_cards jsonb not null default '[]'::jsonb
+  known_cards jsonb not null default '[]'::jsonb,
+  srs_progress jsonb not null default '{}'::jsonb,
+  bundle_meta jsonb not null default '{}'::jsonb
 );
+
+-- Non-breaking upgrade for existing v1 deployments
+alter table public.learnit_decks
+  add column if not exists srs_progress jsonb not null default '{}'::jsonb;
+
+alter table public.learnit_decks
+  add column if not exists bundle_meta jsonb not null default '{}'::jsonb;
 
 create index if not exists learnit_decks_user_saved_idx
   on public.learnit_decks (user_id, saved_at desc);

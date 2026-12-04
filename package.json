@@ -1,9 +1,12 @@
 {
   "name": "learnit-study",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.js" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/verify.test.js"
+  },
   "dependencies": {
     "express": "^4.21.2",
     "dotenv": "^16.4.7",

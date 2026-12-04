@@ -1,60 +1,54 @@
-# LearnIT
+# LearnIT — Pre-Med & Health-Science Study Studio (v2.0)
 
-LearnIT is a study library for Philippine MLS, Nursing, Psychology, and Pharmacy students. It gives each course a set of suggested study topics based on CHED program standards and published curricula from selected Philippine colleges. Suggestions are not a school-specific or year-by-year degree plan; students should follow their own program handbook.
+LearnIT is an educational active-recall study workspace built for **Pre-Med and Allied-Health students** across 6 tracks: **Pre-Med Core (NMAT / MCAT)**, **BS Biology (CHED CMO 49, s. 2017)**, **MLS / MedTech (CHED CMO 13, s. 2017)**, **BS Nursing (CHED CMO 15, s. 2017)**, **BS/BA Psychology (CHED CMO 34, s. 2017)**, and **BS Pharmacy (CHED CMO 25, s. 2021)**.
 
-## Search the library
+> **Educational Support Only:** LearnIT is strictly for academic study and exam preparation. It does not diagnose, prescribe, or replace instructors, licensed clinicians, or official school curricula.
 
-Choose MLS, Nursing, Psychology, or Pharmacy in your study settings, then search a topic. LearnIT searches NCBI Bookshelf, PubMed, Europe PMC, and Crossref, and filters records for both the query and selected course before showing result cards. Course-focused cards also link to Google Scholar, Semantic Scholar, OpenStax, WHO, and CDC in the current tab. The research search APIs are public and do not require an API key. Result records link to the source; LearnIT does not reproduce full papers.
+## What’s Upgraded in v2.0
 
-The course-topic sources appear on the Courses page. They include CHED CMO No. 13, s. 2017 (MLS), CMO No. 15, s. 2017 (Nursing), CMO No. 34, s. 2017 (Psychology), and CMO No. 25, s. 2021 (Pharmacy), and official program pages from New Era University, UP Manila, UP Diliman, UST, and Central Philippine University.
+### 1. Clinical-Academic UI & Study UX
+- **Unified Design System**: Rebuilt from scratch with **Clinical Light**, **Warm Paper**, and **Midnight Dark** themes using `Plus Jakarta Sans`, `Inter`, and `JetBrains Mono` (eliminating legacy CSS conflicts).
+- **7-Tab Study Bundle Studio**: Cleanly organizes generated bundles into *High-Yield & Pearls*, *Detailed Reviewer* (with sticky Table of Contents & Markdown tables), *Plain Language*, *SM-2 Spaced Repetition Flashcards*, *Board-Style Exam Simulator*, *Curriculum Gaps*, and *Source Text*.
+- **SM-2 Spaced Repetition Flashcards**: 4-tier active-recall rating (`Again`, `Hard`, `Good`, `Easy`), Flip / Type-Answer / Multiple-Choice modes, toggleable memory hints, full keyboard shortcuts (`Space`, `1–4`, `H`, `←/→`), and one-click **Anki (`.tsv`) export**.
+- **Board-Style Exam Simulator**: Tutor Mode (instant feedback) vs. Timed Exam Mode, question navigator, question flagging, **option strikethrough** (`×` or right-click), option-by-option distractor rationales, Bloom’s cognitive-level analytics, and *Retry Missed Questions*.
+- **Built-in Pre-Med Utilities**: Slide-over **Normal Adult Lab Reference Values Drawer**, **AMBOSS-inspired hover/tap Medical Glossary**, **Pomodoro Focus Timer**, **Quick Command Palette (`Ctrl+K`)**, **Reading List Bookmarks**, and **One-Click Sample ABG Bundle**.
 
-## Run locally
+### 2. Multi-Layer Educational & Security Guardrails (`lib/guardrails.js`)
+- **Static Isolation & Security Headers**: Strictly serves only `/public` (preventing public exposure of `server.js`, `lib/`, `package.json`, or `.env`), paired with CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`.
+- **Deterministic Crisis & Clinical-Boundary Interceptors**: Detects self-harm crises (routing to verified Philippine NCMH/Hopeline, US 988, and international helplines) and personal symptom/prescribing requests *before* calling any AI model.
+- **Automatic PHI / PII Redaction**: Scans and masks emails, phone numbers, government/PhilHealth IDs, labeled patient names, MRNs, DOBs, and street addresses before text leaves the server.
+- **Prompt-Injection Defense**: Server-owned system prompts (never trusting client `system` roles), explicit `<untrusted_study_document>` isolation boundaries, and injection-pattern checks.
+- **File Security Validation**: Verifies magic bytes (`%PDF-`, ZIP headers), binary checks, and ZIP-bomb entry/expansion limits.
+- **Post-LLM Output Audit**: Scrubs accidental credential patterns and flags external DOIs/PMIDs/URLs not grounded in the uploaded source.
 
-1. Install Node.js 18 or newer.
-2. In this directory, run `npm install`.
-3. Run `npm start`, then open `http://localhost:3000`.
+### 3. Authoritative Pre-Med Topic Sources (`lib/sources.js` & `public/data/`)
+- **6 Public Biomedical APIs (Zero API keys required)**:
+  1. **NCBI Bookshelf & StatPearls (NIH)** — peer-reviewed clinical & textbook chapters
+  2. **NIH MedlinePlus Health Topics** — authoritative NLM topic summaries
+  3. **Europe PMC** — abstracts, citation counts, and open-access full text
+  4. **OpenAlex** — scholarly biomedical works, citation impact, and OA PDFs
+  5. **PubMed (NCBI)** — polite rate-queued biomedical literature search
+  6. **NIH PubChem PUG REST** — instant molecular formula, MW, IUPAC & property quick-cards for drugs and biomolecules
+- **18 Built-in High-Yield Pre-Med Study Guides** with pearls, equations, exam traps, hoverable glossary terms, and verified primary references (OpenStax, NCBI Bookshelf/StatPearls, CDC, AHA, NIH) + **Curated Open Textbooks Hub**.
 
-Ask Lumi provides an in-app chat for course questions and short explanations. Conversation history stays in that browser and is sent to the site owner's configured AI provider; users can clear it at any time. Avoid sharing patient information or other private data.
+### 4. Multi-Stage AI Study Bundle Engine (`lib/ai-bundle.js`)
+- Orchestrates structured multi-stage generation (`distill` → `core` → `flashcards` → `quiz`) so long lecture PDFs/PPTXs produce deep, untruncated reviewers alongside exact flashcard & MCQ counts with automatic top-up.
+- **Provider-Adaptive JSON Cascade**: Gracefully adapts from strict `json_schema` → `json_object` → JSON extraction & escape repair, ensuring compatibility with OpenAI, Gemini, Groq, OpenRouter, DeepSeek, and Ollama.
+- **5 Ask Lumi Pedagogical Modes**: *Tutor*, *Socratic Coach*, *Case Vignette*, *Compare Table*, and *High-Yield Brief*, with direct Deck/Guide context attachment.
 
-Lumi, your LearnIT study buddy, extracts PDF, DOCX, PPTX, and TXT uploads. Choose 1–50 flashcards and 1–30 quiz questions. One AI generation creates a full teaching reviewer, a separate plain-language explanation, a comparison against selected-field curriculum suggestions, fresh flashcards, and the requested number of challenging quiz questions. The reviewer is instructed to explain definitions, mechanisms, cause-and-effect, comparisons, worked examples, common misconceptions, and self-check answers rather than simply shorten the source. A PDF button opens the browser print dialog; choose Save as PDF there. Regenerating replaces the current deck only after the new complete bundle is ready. The browser adds no separate file-size cap; the extraction server accepts a request up to 100 MB, and hosting memory and AI model limits may be lower in practice. An uploaded file is never added to My decks by itself. After the reviewer, flashcards, and quiz are all generated, the finished material becomes a named deck. Guests keep decks on that device. Signed-in users sync a private, account-scoped deck library with Supabase; the browser also caches those decks for faster reopening. Extracted text is sent to the AI provider configured by the site owner. Do not upload patient information or other private data.
+## Run Locally
 
-## Deploy on Render
-
-The repository includes `render.yaml` for a free Node web service. Create a Blueprint from the repository. The service listens on Render's assigned port and serves LearnIT at its `onrender.com` address. If the repository is connected as a public URL, deploy later changes manually; configure GitHub access in Render to enable automatic deploys.
-
-Render free web services sleep after 15 minutes without traffic and can take about a minute to wake. Their filesystem is temporary, so uploads are not saved on the server.
-
-## Enable user accounts
-
-LearnIT opens on a login page. Email/password registration and sign-in use Supabase Auth. Until Supabase is configured, the login page offers a guest preview so friends can test the public study library; guest history stays in that browser. Create a Supabase project, enable email/password authentication, and add the Render URL to Supabase Auth site and redirect URL settings. Add these environment variables to the Render service:
-
-- `SUPABASE_URL`: the project's URL
-- `SUPABASE_ANON_KEY`: the public anon/publishable key
-
-Do not put a Supabase service_role key in the website or browser. Once these values are configured, users can register and confirm their email, then log in from another device. Account identity restricts each account to its own deck library. To enable cross-device deck sync, run supabase/learnit_decks.sql once in the Supabase SQL Editor. The table uses row-level security so each account can read, save, update, and delete only its own decks. Until the table exists, LearnIT falls back to a per-account local cache and displays a sync warning.
-
-### Enable Google and Facebook sign-in
-
-In Supabase, open Authentication > Sign In / Providers and enable Google and Facebook with credentials from their respective developer consoles. Add the exact callback URL shown by Supabase (https://<project-ref>.supabase.co/auth/v1/callback) to each provider app. Set the Supabase Site URL to the LearnIT Render origin and add the production and local app origins to its redirect URL allow list. Facebook also requires email permission; people outside the app's tester roles may not be able to sign in until the Facebook app is available to them.
-
-LearnIT starts the OAuth flow with Supabase Auth and returns to the app origin. The social buttons remain unavailable until the public Supabase URL and anon key are configured. Provider client IDs and secrets belong in Supabase, never in Render frontend variables or the repository.
-## Login protection and guardrails
-
-Create a Cloudflare Turnstile widget for the LearnIT hostname medstudy-ru0u.onrender.com, then add both values to the Render service environment:
-
-- TURNSTILE_SITE_KEY: the public site key
-- TURNSTILE_SECRET_KEY: the private secret key; keep it in Render and out of Git
-
-LearnIT displays the widget on the login page and verifies its single-use token on the server. A verified browser session lasts 12 hours. The server also rate-limits all API routes (120 requests per minute per IP), with tighter limits for email sign-in (8 per 15 minutes), searches (30 per minute), uploads (4 per 15 minutes), AI requests (60 per minute and 300 per hour), and account session actions. If both Turnstile variables are missing, the app remains usable with rate limits but the Cloudflare check is inactive; configure both keys to enable it. If only one key is set, protected features pause until both are supplied.
-
-Rate-limit counters are stored in the Node process memory, so they reset when Render restarts the service and are not shared across multiple instances. For Lumi, the server adds its own education-only safety instructions, demotes client-supplied prompt instructions to task context, limits message sizes, and treats uploaded documents as untrusted content. These protections reduce risk but cannot guarantee every AI response is safe or accurate. Lumi also receives the selected course fields for every AI request. The server rejects prompts that do not match the selected field or shared health-science foundations, and the server-owned prompt instructs the model to decline unrelated requests. Course scope uses a keyword screen, so unusual or very broad terminology may need a clearer health-science term in the question.
-
-The login, Google/Facebook, and guest options require users to check a box agreeing to the Terms & Conditions and acknowledging the Privacy Policy. Email authentication is rate-limited through the LearnIT server before it reaches Supabase.
-## Enable Lumi
-
-On Render, configure `AI_API_KEY` and `AI_MODEL` for an OpenAI-compatible chat-completions provider. `AI_BASE_URL` is optional and defaults to the OpenAI API base URL. Keep provider secrets out of Git. Lumi checks setup before sending uploaded text to a model and reports clearly when it is not configured.
-
-## Learning references
-
-Curriculum suggestions are grounded in the official and university sources linked in the app. Online study searches return bibliographic metadata and source links. LearnIT is educational support, not clinical guidance. Verify changing recommendations against current authoritative sources and your instructors' materials.
-
+1. Install Node.js 18+ (tested on Node 24).
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. *(Optional)* Copy `.env.example` to `.env` and add `AI_API_KEY` + `AI_MODEL` (plus optional `SUPABASE_URL`/`SUPABASE_ANON_KEY` and Turnstile keys). Even without keys, Guest Preview, all 6 live biomedical search APIs, 18 interactive guides, Lab Values drawer, and the Sample ABG Study Bundle work out of the box!
+4. Run the automated verification suite:
+   ```bash
+   npm test
+   ```
+5. Start the server and visit `http://localhost:3000`:
+   ```bash
+   npm start
+   ```
