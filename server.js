@@ -224,7 +224,6 @@ app.get('/api/status', (_req, res) => {
   const ai = getAiMeta();
   res.json({
     configured: ai.configured,
-    model: ai.model,
     version: '2.0.0',
     guardrails: {
       phiRedaction: true,

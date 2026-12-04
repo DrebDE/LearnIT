@@ -25,6 +25,29 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const SVG_ICONS = {
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  flask: '<path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+  bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+  bookmarkFill: '<path fill="currentColor" d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+  flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+  flagFill: '<path fill="currentColor" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+  lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
+  sigma: '<path d="M18 7V4H6l6 8-6 8h12v-3"/>',
+  shuffle: '<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
+};
+
+function svgIcon(name, cls = 'ico-xs') {
+  return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${SVG_ICONS[name] || ''}</svg>`;
+}
+
 function getStore(k, fallback) {
   try {
     return JSON.parse(localStorage.getItem(k)) ?? fallback;
@@ -183,6 +206,10 @@ function updateStudyStreak() {
 function applyTheme(theme) {
   const normalized = theme === 'dark' ? 'black' : theme || 'light';
   document.documentElement.dataset.theme = normalized;
+  const themeBtn = $('#themeCycleBtn');
+  if (themeBtn) {
+    themeBtn.innerHTML = normalized === 'black' ? svgIcon('sun', 'ico-sm') : svgIcon('moon', 'ico-sm');
+  }
 }
 
 function savePrefs() {
@@ -472,7 +499,7 @@ function updateDashboardStats() {
   const streak = updateStudyStreak();
   const { due, masteryPct } = countDueAcrossDecks();
   const chosen = selectedFields();
-  if ($('#dashTrackBadge')) $('#dashTrackBadge').textContent = chosen.length ? chosen.join(' · ') : 'All 6 Pre-Med Tracks';
+  if ($('#dashTrackBadge')) $('#dashTrackBadge').textContent = chosen.length ? chosen.join(' · ') : 'All Tracks';
   if ($('#statDecks')) $('#statDecks').textContent = String(savedMaterials.length);
   if ($('#statDue')) $('#statDue').textContent = String(due);
   if ($('#statMastered')) $('#statMastered').textContent = `${masteryPct}%`;
@@ -482,9 +509,7 @@ function updateDashboardStats() {
   const aiBadge = $('#dashAiStatus');
   if (aiBadge) {
     aiBadge.classList.toggle('ready', !!aiStatus.configured);
-    aiBadge.textContent = aiStatus.configured
-      ? `Lumi AI ready (${aiStatus.model || 'connected'}) · Guardrails ON`
-      : 'AI key not set · Biomedical search, 18 guides & sample bundle ready';
+    aiBadge.textContent = aiStatus.configured ? 'Lumi is ready' : 'Study library ready';
   }
 }
 
@@ -508,7 +533,7 @@ function guideCardMarkup(g) {
       </div>
       <div class="guide-card-foot">
         <a href="#study/${esc(g.id)}" data-topic="${esc(g.id)}">Read guide →</a>
-        <button type="button" class="text-button" data-bookmark-guide="${esc(g.id)}">${isSaved ? '★ Saved' : '☆ Save'}</button>
+        <button type="button" class="text-button" data-bookmark-guide="${esc(g.id)}">${isSaved ? svgIcon('bookmarkFill') + ' Saved' : svgIcon('bookmark') + ' Save'}</button>
       </div>
     </article>`;
 }
@@ -517,12 +542,12 @@ function suggestedTopicCard(t) {
   return `
     <article class="topic-card">
       <div>
-        <span class="tag neutral">${esc(t.field)} · CURRICULUM</span>
+        <span class="tag neutral">${esc(t.field)}</span>
         <h3>${esc(t.title)}</h3>
         <p>${esc(t.description)}</p>
       </div>
       <div class="card-foot">
-        <button type="button" class="text-button" data-search-topic="${esc(t.query)}" data-search-field="${esc(t.field)}">Search NIH &amp; journals →</button>
+        <button type="button" class="text-button" data-search-topic="${esc(t.query)}" data-search-field="${esc(t.field)}">Search sources →</button>
       </div>
     </article>`;
 }
@@ -533,19 +558,19 @@ function renderHome(localMatches = null, query = '') {
 
   if (query) {
     const found = localMatches || [];
-    $('#guidesSectionTitle').textContent = `Built-in study guides matching “${query}”`;
+    $('#guidesSectionTitle').textContent = `Guides matching “${query}”`;
     $('#featuredGuides').innerHTML = found.length
       ? found.map(guideCardMarkup).join('')
-      : `<div class="empty">No built-in guide matches “${esc(query)}” directly—check the live NIH, StatPearls, MedlinePlus, Europe PMC &amp; OpenAlex results above.</div>`;
+      : `<div class="empty">No built-in guide matches “${esc(query)}”. Check the literature results above.</div>`;
     return;
   }
 
   const prioritizedGuides = [...GUIDES].sort((a, b) => Number(guideMatchesScope(b, chosen)) - Number(guideMatchesScope(a, chosen)));
-  $('#guidesSectionTitle').textContent = chosen.length ? `High-Yield Guides for ${chosen.join(', ')}` : 'High-Yield Pre-Med Guides';
+  $('#guidesSectionTitle').textContent = chosen.length ? `Guides for ${chosen.join(', ')}` : 'High-Yield Guides';
   $('#featuredGuides').innerHTML = prioritizedGuides.slice(0, 6).map(guideCardMarkup).join('');
 
   const suggestions = CURRICULUM_SUGGESTIONS.filter((t) => !chosen.length || chosen.includes(t.field)).slice(0, 6);
-  $('#suggestionTitle').textContent = chosen.length ? `Curriculum topics · ${chosen.join(', ')}` : 'Suggested pre-med & allied-health topics';
+  $('#suggestionTitle').textContent = chosen.length ? `Topics · ${chosen.join(', ')}` : 'Suggested topics';
   $('#topicResults').innerHTML = suggestions.map(suggestedTopicCard).join('');
 }
 
@@ -664,8 +689,8 @@ function renderResultCards() {
           <div class="result-actions">
             <a href="${link}" target="_blank" rel="noopener noreferrer">Open Record ↗</a>
             ${ft}
-            <button type="button" class="text-button" data-bookmark-url="${esc(r.url)}" data-bookmark-title="${esc(r.title)}" data-bookmark-source="${esc(providers)}">${isSaved ? '★ Saved' : '☆ Save to Reading List'}</button>
-            <button type="button" class="text-button" data-ask-topic="Explain the core pre-med concepts behind: ${esc(r.title)}">Ask Lumi →</button>
+            <button type="button" class="text-button" data-bookmark-url="${esc(r.url)}" data-bookmark-title="${esc(r.title)}" data-bookmark-source="${esc(providers)}">${isSaved ? svgIcon('bookmarkFill') + ' Saved' : svgIcon('bookmark') + ' Save'}</button>
+            <button type="button" class="text-button" data-ask-topic="Explain the core concepts behind: ${esc(r.title)}">Ask Lumi →</button>
           </div>
         </article>`;
     })
@@ -688,12 +713,12 @@ async function runSearch(q, scopeOverride = '') {
 
   renderHome(localGuideSearch(term), term);
   $('#researchSection').hidden = false;
-  $('#searchResultsTitle').textContent = `Biomedical results for “${term}”`;
-  $('#searchStatus').textContent = `Querying StatPearls, MedlinePlus, Europe PMC, OpenAlex, PubMed & PubChem for ${scope.join(', ')}…`;
+  $('#searchResultsTitle').textContent = `Results for “${term}”`;
+  $('#searchStatus').textContent = `Searching textbooks & literature for ${scope.join(', ')}…`;
   $('#sourceSearchLinks').innerHTML = resourceSearchMarkup(term, scope);
   $('#pubchemCard').hidden = true;
   $('#resultFilters').innerHTML = '';
-  $('#searchResultList').innerHTML = '<div class="empty" aria-live="polite">Searching 6 authoritative biomedical databases…</div>';
+  $('#searchResultList').innerHTML = '<div class="empty" aria-live="polite">Searching references…</div>';
   $('#researchSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   try {
@@ -705,15 +730,15 @@ async function runSearch(q, scopeOverride = '') {
     currentSearchResults = data.results || [];
     currentCompound = data.compound || null;
     const errors = Object.values(data.errors || {}).filter(Boolean);
-    $('#searchStatus').textContent = `${currentSearchResults.length} ranked results across NIH & open-access biomedical sources.${errors.length ? ' Partial outage: ' + errors.join(' ') : ''}`;
+    $('#searchStatus').textContent = `${currentSearchResults.length} results found.${errors.length ? ' Some sources did not respond.' : ''}`;
     activeSearchFilter = 'All results';
     renderPubChemCard(currentCompound);
     renderResultFilters();
     renderResultCards();
   } catch (err) {
     currentSearchResults = [];
-    $('#searchStatus').textContent = `Could not reach live biomedical search: ${err.message}`;
-    $('#searchResultList').innerHTML = '<div class="empty">Live API search is temporarily unavailable. Use the curated portals below or browse the 18 built-in Pre-Med guides.</div>';
+    $('#searchStatus').textContent = `Search unavailable: ${err.message}`;
+    $('#searchResultList').innerHTML = '<div class="empty">Live search is temporarily unavailable. Use the reference links below.</div>';
   }
 }
 
@@ -733,7 +758,7 @@ function renderLibrary() {
   if (activeLibTab === 'bookmarks') {
     filtersBox.innerHTML = '';
     if (!bookmarks.length) {
-      contentBox.innerHTML = '<div class="empty">Your Reading List is empty. Click “☆ Save” on any study guide or literature search result to pin it here.</div>';
+      contentBox.innerHTML = '<div class="empty">Your reading list is empty. Click “Save” on any guide or search result to pin it here.</div>';
       return;
     }
     contentBox.innerHTML = `<div class="search-result-list">${bookmarks
@@ -836,33 +861,33 @@ function openGuide(id) {
     <p class="lede" style="font-size:15.5px;color:var(--muted);">${esc(g.description)}</p>
 
     <div class="callout-grid">
-      ${g.highYield?.length ? `<div class="callout-box pearls"><h3>✦ High-Yield Exam Pearls</h3><ul>${g.highYield.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-      ${g.examTraps?.length ? `<div class="callout-box traps"><h3>⚠ Common Exam Traps</h3><ul>${g.examTraps.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-      ${g.formulas?.length ? `<div class="callout-box formulas"><h3>∑ Key Equations &amp; Quantitative Rules</h3><ul>${g.formulas.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${g.highYield?.length ? `<div class="callout-box pearls"><h3>${svgIcon('sparkles', 'ico-sm')} High-Yield Pearls</h3><ul>${g.highYield.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${g.examTraps?.length ? `<div class="callout-box traps"><h3>${svgIcon('alert', 'ico-sm')} Common Exam Traps</h3><ul>${g.examTraps.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${g.formulas?.length ? `<div class="callout-box formulas"><h3>${svgIcon('sigma', 'ico-sm')} Key Equations &amp; Rules</h3><ul>${g.formulas.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
     </div>
 
-    <h2>Overview &amp; Core Foundation</h2><p>${esc(s.overview)}</p>
-    <h2>Key Concepts &amp; Terminology</h2><p>${esc(s.concepts)}</p>
+    <h2>Overview</h2><p>${esc(s.overview)}</p>
+    <h2>Key Concepts</h2><p>${esc(s.concepts)}</p>
     <h2>Mechanisms &amp; Processes</h2><p>${esc(s.process)}</p>
-    <h2>Clinical &amp; Laboratory Correlation</h2><p>${esc(s.clinicalLink || s.significance || '')}</p>
+    <h2>Clinical &amp; Lab Correlation</h2><p>${esc(s.clinicalLink || s.significance || '')}</p>
     <h2>Limitations &amp; Caveats</h2><p>${esc(s.limitations)}</p>
-    <h2>Rapid Recap</h2><p><strong>${esc(s.recap)}</strong></p>
+    <h2>Quick Recap</h2><p><strong>${esc(s.recap)}</strong></p>
 
-    <h2>Verified Primary References</h2>
+    <h2>References</h2>
     <div class="sources-box">
       ${(g.sources || [])
         .map(
           (src) =>
-            `<div class="source-citation"><b>${esc(src[0])}</b><br><span class="hint">${esc(src[1])} · ${esc(src[2])}</span><br><a href="${safeHref(src[3])}" target="_blank" rel="noopener noreferrer">Open authoritative reference ↗</a></div>`
+            `<div class="source-citation"><b>${esc(src[0])}</b><br><span class="hint">${esc(src[1])} · ${esc(src[2])}</span><br><a href="${safeHref(src[3])}" target="_blank" rel="noopener noreferrer">Open source ↗</a></div>`
         )
         .join('')}
     </div>
 
     <div class="study-buttons">
-      <button type="button" class="primary" data-guide-ask="${esc(g.id)}">Ask Lumi about this guide</button>
-      <button type="button" class="secondary" data-tool="quiz">Generate AI Exam Quiz</button>
-      <button type="button" class="secondary" data-tool="cards">Generate AI Flashcards</button>
-      <button type="button" class="secondary" data-bookmark-guide="${esc(g.id)}">${isSaved ? '★ Saved in Reading List' : '☆ Save to Reading List'}</button>
+      <button type="button" class="primary" data-guide-ask="${esc(g.id)}">Ask Lumi</button>
+      <button type="button" class="secondary" data-tool="quiz">Practice Quiz</button>
+      <button type="button" class="secondary" data-tool="cards">Make Flashcards</button>
+      <button type="button" class="secondary" data-bookmark-guide="${esc(g.id)}">${isSaved ? svgIcon('bookmarkFill') + ' Saved' : svgIcon('bookmark') + ' Save'}</button>
     </div>`;
 
   applyGlossaryTooltips($('#studyContent'));
@@ -886,15 +911,15 @@ function renderGuardrailBanner(report) {
   const lines = [];
   if (report.hadPHI) {
     const details = (report.redactions || []).map((r) => `${r.count} ${r.type}`).join(', ');
-    lines.push(`<strong>🛡 PHI Auto-Redacted:</strong> Masked ${details} before AI processing.`);
+    lines.push(`<strong>${svgIcon('shield')} Privacy Filter:</strong> Masked ${details} automatically.`);
   } else {
-    lines.push('<strong>✓ Privacy Scan Clean:</strong> No obvious patient/personal identifiers detected.');
+    lines.push(`<strong>${svgIcon('check')} Ready:</strong> No personal or patient identifiers found.`);
   }
   if (report.injectionFlagged) {
-    lines.push('<strong>⚠ Prompt-Injection Pattern Isolated:</strong> Document will be strictly quarantined inside untrusted-data boundaries.');
+    lines.push(`<strong>${svgIcon('alert')} Safety Note:</strong> Unusual formatting isolated safely.`);
   }
   if (report.scopeAllowed === false && report.scopeNote) {
-    lines.push(`<strong>Scope Alert:</strong> ${esc(report.scopeNote)}`);
+    lines.push(`<strong>Topic Note:</strong> ${esc(report.scopeNote)}`);
   }
   box.innerHTML = lines.join('<br>');
 }
@@ -944,8 +969,8 @@ async function handleFileUpload(file) {
     currentGuardrailReport = data.guardrails || { hadPHI: false, redactions: [] };
     renderGuardrailBanner(currentGuardrailReport);
     $('#fileActions').hidden = false;
-    $('#makeReviewer').textContent = 'Generate Full Study Bundle';
-    $('#fileStatus').textContent = `Extracted ${Number(data.wordCount || 0).toLocaleString()} words (${data.chunksEstimated || 1} section${data.chunksEstimated > 1 ? 's' : ''}) from ${file.name}. Configure your bundle below.`;
+    $('#makeReviewer').textContent = 'Create Study Bundle';
+    $('#fileStatus').textContent = `Extracted ${Number(data.wordCount || 0).toLocaleString()} words from ${file.name}.`;
   } catch (err) {
     $('#fileStatus').textContent = err.message || 'File extraction failed.';
   }
@@ -953,12 +978,12 @@ async function handleFileUpload(file) {
 
 async function handlePastedNotes() {
   const text = ($('#pasteNotesInput')?.value || '').trim();
-  const title = ($('#pasteTitleInput')?.value || '').trim() || 'Pasted Lecture Notes';
+  const title = ($('#pasteTitleInput')?.value || '').trim() || 'Lecture Notes';
   if (text.length < 60) {
-    toast('Paste at least a few sentences (60+ characters) of study notes.');
+    toast('Paste at least a few sentences of study notes.');
     return;
   }
-  $('#fileStatus').textContent = 'Running guardrail & PHI scan on pasted notes…';
+  $('#fileStatus').textContent = 'Checking notes…';
   try {
     await ensureSecurityTicket();
     const res = await fetch('/api/guardrails/scan', {
@@ -978,9 +1003,9 @@ async function handlePastedNotes() {
     renderGuardrailBanner(currentGuardrailReport);
     $('#fileActions').hidden = false;
     $('#bundleWorkspace').hidden = true;
-    $('#fileStatus').textContent = `Prepared ${Number(data.wordCount || 0).toLocaleString()} words (${data.chunksEstimated || 1} section${data.chunksEstimated > 1 ? 's' : ''}). Ready to generate your Study Bundle.`;
+    $('#fileStatus').textContent = `Prepared ${Number(data.wordCount || 0).toLocaleString()} words. Ready to build your bundle.`;
   } catch (err) {
-    $('#fileStatus').textContent = err.message || 'Could not scan pasted notes.';
+    $('#fileStatus').textContent = err.message || 'Could not prepare notes.';
   }
 }
 
@@ -1048,11 +1073,11 @@ async function generateStudyBundle() {
   const previousQuestions = (currentBundle?.flashcards || []).map((c) => c.front);
 
   try {
-    setPipelineStage('scan', 'active', 'Stage 1/5 · Guardrail check');
+    setPipelineStage('scan', 'active', 'Step 1 of 5 · Checking notes');
     const stRes = await fetch('/api/status');
     const stData = stRes.ok ? await stRes.json() : { configured: false };
     if (!stData.configured) {
-      throw new Error('Lumi AI is not configured on this server yet (set AI_API_KEY & AI_MODEL in .env). You can click “Load Sample ABG Bundle” to test every Study Studio feature immediately.');
+      throw new Error('Study bundle generation is not enabled on this server yet. Try “Load Sample Deck” to explore the workspace.');
     }
 
     // Stage 2: Distill long documents if multi-chunk
@@ -1061,7 +1086,7 @@ async function generateStudyBundle() {
     if (chunks.length > 1) {
       const notes = [];
       for (let i = 0; i < chunks.length; i += 1) {
-        setPipelineStage('distill', 'active', `Stage 2/5 · Distilling section ${i + 1} of ${chunks.length}`);
+        setPipelineStage('distill', 'active', `Step 2 of 5 · Reading section ${i + 1} of ${chunks.length}`);
         const d = await callBundleStage({
           stage: 'distill',
           fields: scopes,
@@ -1074,11 +1099,11 @@ async function generateStudyBundle() {
       }
       workingSource = notes.join('\n\n');
     } else {
-      setPipelineStage('distill', 'done', 'Stage 2/5 · Single-pass source ready');
+      setPipelineStage('distill', 'done', 'Step 2 of 5 · Notes organized');
     }
 
-    // Stage 3: Teaching Core (Reviewer + Plain Language + Pearls + Traps + Terms + Gaps)
-    setPipelineStage('core', 'active', 'Stage 3/5 · Authoring teaching reviewer & pearls');
+    // Stage 3: Teaching Core
+    setPipelineStage('core', 'active', 'Step 3 of 5 · Writing reviewer & pearls');
     const core = await callBundleStage({
       stage: 'core',
       fields: scopes,
@@ -1090,7 +1115,7 @@ async function generateStudyBundle() {
     });
 
     // Stage 4: Active-Recall Flashcards
-    setPipelineStage('flashcards', 'active', `Stage 4/5 · Crafting ${flashcardCount} active-recall cards`);
+    setPipelineStage('flashcards', 'active', `Step 4 of 5 · Creating ${flashcardCount} flashcards`);
     const cardsRes = await callBundleStage({
       stage: 'flashcards',
       fields: scopes,
@@ -1102,8 +1127,8 @@ async function generateStudyBundle() {
       emphasis
     });
 
-    // Stage 5: Board-Style Exam Simulator Quiz
-    setPipelineStage('quiz', 'active', `Stage 5/5 · Authoring ${quizCount} board-style MCQs`);
+    // Stage 5: Exam Quiz
+    setPipelineStage('quiz', 'active', `Step 5 of 5 · Building ${quizCount} exam questions`);
     const quizRes = await callBundleStage({
       stage: 'quiz',
       fields: scopes,
@@ -1114,7 +1139,7 @@ async function generateStudyBundle() {
       emphasis
     });
 
-    setPipelineStage('quiz', 'all-done', 'Complete · All 5 stages verified');
+    setPipelineStage('quiz', 'all-done', 'Done');
 
     const topicFieldMap = new Map(PROGRAMS.flatMap((p) => p.topics.map((t) => [t[0], p.field])));
     const enrichedMissing = (core.missingTopics || []).map((m) => ({
@@ -1208,12 +1233,12 @@ function openBundleInStudio(bundle, initialTab = 'overview') {
 
   $('#bundleWorkspace').hidden = false;
   $('#bundleHeaderTitle').textContent = currentDeckTitle;
-  const examLabel = { undergrad: 'Undergraduate', board: 'Board / Licensure', entrance: 'NMAT / MCAT' }[bundle.examStyle] || 'Pre-Med';
+  const examLabel = { undergrad: 'Coursework', board: 'Board Exam', entrance: 'Entrance Exam' }[bundle.examStyle] || 'Study Set';
   $('#bundleBadges').innerHTML = `
-    <span class="tag">${esc(bundle.field || 'Pre-Med Core')}</span>
+    <span class="tag">${esc(bundle.field || 'Study Deck')}</span>
     <span class="tag accent">${esc(examLabel)}</span>
-    ${bundle.isSample ? '<span class="tag amber">Sample Preview Bundle</span>' : '<span class="tag success">🛡 Guardrail Audited</span>'}`;
-  $('#bundleHeaderMeta').textContent = `${(bundle.flashcards || []).length} active-recall cards · ${(bundle.hardQuiz || []).length} exam MCQs · Source: ${currentFile}`;
+    ${bundle.isSample ? '<span class="tag amber">Sample Deck</span>' : `<span class="tag success">${svgIcon('shield')} Verified</span>`}`;
+  $('#bundleHeaderMeta').textContent = `${(bundle.flashcards || []).length} flashcards · ${(bundle.hardQuiz || []).length} questions · ${currentFile}`;
   $('#tabCardCount').textContent = String((bundle.flashcards || []).length);
   $('#tabQuizCount').textContent = String((bundle.hardQuiz || []).length);
 
@@ -1261,29 +1286,29 @@ function renderOverviewTab() {
         ${outline.map((o, i) => `<div class="pearl-card"><span class="tag neutral">MODULE 0${i + 1}</span><h4>${esc(o.heading)}</h4><p>${esc(o.summary)}</p></div>`).join('')}
       </div>` : ''}
 
-    <p class="eyebrow">✦ HIGH-YIELD EXAM PEARLS</p>
+    <p class="eyebrow">${svgIcon('sparkles')} HIGH-YIELD PEARLS</p>
     ${pearls.length
       ? `<div class="overview-grid" style="margin-bottom:22px;">${pearls
           .map((p) => `<article class="pearl-card"><span class="tag">${esc(p.tag || 'High-Yield')}</span><h4>${esc(p.title)}</h4><p>${esc(p.detail)}</p></article>`)
           .join('')}</div>`
-      : '<p class="hint">Open the Detailed Reviewer tab for the full mechanism breakdown.</p>'}
+      : '<p class="hint">Open the Reviewer tab for the full breakdown.</p>'}
 
     ${traps.length ? `
-      <p class="eyebrow">⚠ COMMON EXAM TRAPS &amp; MISCONCEPTIONS</p>
+      <p class="eyebrow">${svgIcon('alert')} COMMON EXAM TRAPS</p>
       <div class="trap-list" style="margin-bottom:22px;">
         ${traps.map((t) => `<div class="trap-item"><b>Trap:</b> ${esc(t.trap)}<br><b>Fix:</b> ${esc(t.correction)}</div>`).join('')}
       </div>` : ''}
 
     ${terms.length ? `
-      <p class="eyebrow">EXTRACTED KEY TERMINOLOGY</p>
+      <p class="eyebrow">KEY TERMS</p>
       <div class="term-grid">
         ${terms.map((k) => `<div class="term-card"><b>${esc(k.term)}</b><p>${esc(k.definition)}</p>${k.context ? `<p class="hint" style="margin-top:4px;">${esc(k.context)}</p>` : ''}</div>`).join('')}
       </div>` : ''}
 
     <div class="audit-strip">
-      <b>🛡 Bundle Guardrail &amp; Grounding Report:</b> ${esc(audit.groundingStatus || 'Source-grounded educational study bundle.')}
-      ${audit.hadPHI ? `<br><span>Automatic PHI scrubbing masked ${(audit.redactions || []).map((r) => `${r.count} ${r.type}`).join(', ')}.</span>` : ''}
-      ${(audit.warnings || []).length ? `<br><span style="color:var(--amber);">Advisories: ${esc(audit.warnings.join(' · '))}</span>` : ''}
+      <b>${svgIcon('shield')} Source Check:</b> ${esc(audit.groundingStatus || 'Built from your uploaded notes.')}
+      ${audit.hadPHI ? `<br><span>Masked ${(audit.redactions || []).map((r) => `${r.count} ${r.type}`).join(', ')} automatically.</span>` : ''}
+      ${(audit.warnings || []).length ? `<br><span style="color:var(--amber);">Notes: ${esc(audit.warnings.join(' · '))}</span>` : ''}
     </div>`;
 }
 
@@ -1344,7 +1369,7 @@ function renderFlashcardsTab() {
           <button type="button" class="chip ${fcFilter === 'mastered' ? 'active' : ''}" data-fc-filter="mastered">Mastered (${masteredCount})</button>
         </div>
       </div>
-      <div class="empty">🎉 You have no cards remaining in this filter! Switch back to “All” to keep practicing.</div>`;
+      <div class="empty">${svgIcon('check')} All caught up in this filter. Switch to “All” to keep reviewing.</div>`;
     return;
   }
 
@@ -1359,14 +1384,14 @@ function renderFlashcardsTab() {
     <div class="srs-toolbar">
       <div class="chips" style="margin:0;">
         <button type="button" class="chip ${fcFilter === 'all' ? 'active' : ''}" data-fc-filter="all">All (${allCards.length})</button>
-        <button type="button" class="chip ${fcFilter === 'due' ? 'active' : ''}" data-fc-filter="due">Due Now (${dueCount})</button>
+        <button type="button" class="chip ${fcFilter === 'due' ? 'active' : ''}" data-fc-filter="due">Due (${dueCount})</button>
         <button type="button" class="chip ${fcFilter === 'mastered' ? 'active' : ''}" data-fc-filter="mastered">Mastered (${masteredCount})</button>
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <button type="button" class="mode-chip ${fcMode === 'flip' ? 'active' : ''}" data-fc-mode="flip">Flip &amp; SM-2</button>
-        <button type="button" class="mode-chip ${fcMode === 'typed' ? 'active' : ''}" data-fc-mode="typed">Type Answer</button>
+        <button type="button" class="mode-chip ${fcMode === 'flip' ? 'active' : ''}" data-fc-mode="flip">Flip</button>
+        <button type="button" class="mode-chip ${fcMode === 'typed' ? 'active' : ''}" data-fc-mode="typed">Type</button>
         <button type="button" class="mode-chip ${fcMode === 'choice' ? 'active' : ''}" data-fc-mode="choice" ${canChoice ? '' : 'disabled'}>Multiple Choice</button>
-        <button type="button" class="text-button" data-fc-nav="shuffle">Shuffle</button>
+        <button type="button" class="text-button" data-fc-nav="shuffle">${svgIcon('shuffle')} Shuffle</button>
       </div>
     </div>
 
@@ -1389,14 +1414,14 @@ function renderFlashcardsTab() {
 
       ${card.hint ? `
         <div style="margin-bottom:10px;">
-          <button type="button" class="text-button" id="toggleFcHint">${fcShowHint ? 'Hide hint' : '💡 Show memory hint (H)'}</button>
+          <button type="button" class="text-button" id="toggleFcHint">${fcShowHint ? 'Hide hint' : svgIcon('lightbulb') + ' Show hint (H)'}</button>
           ${fcShowHint ? `<div class="fc-hint-box"><strong>Hint:</strong> ${esc(card.hint)}</div>` : ''}
         </div>` : ''}
 
       ${fcMode === 'typed' ? `
         <form id="fcTypedForm" style="display:grid;gap:8px;">
-          <textarea id="fcTypedInput" class="field-textarea" rows="3" placeholder="Type your recall before checking the model explanation…"></textarea>
-          <div><button type="submit" class="primary">Check My Recall</button></div>
+          <textarea id="fcTypedInput" class="field-textarea" rows="3" placeholder="Type what you recall before checking…"></textarea>
+          <div><button type="submit" class="primary">Check Answer</button></div>
         </form>` : ''}
 
       ${fcMode === 'choice' ? `
@@ -1584,9 +1609,9 @@ function renderExamQuizTab() {
   box.innerHTML = `
     <div class="exam-topbar">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button type="button" class="mode-chip ${examMode === 'tutor' ? 'active' : ''}" data-exam-mode="tutor">Tutor Mode (Instant)</button>
-        <button type="button" class="mode-chip ${examMode === 'timed' ? 'active' : ''}" data-exam-mode="timed">Timed Exam Mode</button>
-        <button type="button" class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" id="examOpenLabsBtn">🧪 Lab Values</button>
+        <button type="button" class="mode-chip ${examMode === 'tutor' ? 'active' : ''}" data-exam-mode="tutor">Tutor Mode</button>
+        <button type="button" class="mode-chip ${examMode === 'timed' ? 'active' : ''}" data-exam-mode="timed">Timed Mode</button>
+        <button type="button" class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" id="examOpenLabsBtn">${svgIcon('flask')} Lab Values</button>
       </div>
       <div style="display:flex;gap:12px;align-items:center;">
         <span class="hint" style="margin:0;">${answeredCount}/${questions.length} answered</span>
@@ -1619,7 +1644,7 @@ function renderExamQuizTab() {
           ${q.sourceRef ? `<span class="tag neutral">${esc(q.sourceRef)}</span>` : ''}
         </div>
         <button type="button" class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" id="toggleFlagBtn">
-          ${examFlagged.has(examIndex) ? '⚑ Flagged for Review' : '⚐ Flag Question'}
+          ${examFlagged.has(examIndex) ? svgIcon('flagFill') + ' Flagged' : svgIcon('flag') + ' Flag'}
         </button>
       </div>
 
@@ -1738,8 +1763,8 @@ function renderExamQuizTab() {
 function renderGapsTab() {
   const gaps = currentBundle.missingTopics || [];
   $('#tabGaps').innerHTML = `
-    <p class="eyebrow">CURRICULUM COVERAGE COMPARISON</p>
-    <p class="hint" style="margin-top:0;margin-bottom:14px;">Compared against your selected Philippine CHED / Pre-Med blueprint suggestions. These are possible uncovered areas in this specific file, not mandatory school requirements.</p>
+    <p class="eyebrow">CURRICULUM COMPARISON</p>
+    <p class="hint" style="margin-top:0;margin-bottom:14px;">Possible uncovered areas compared against selected curriculum suggestions. Always follow your school’s syllabus.</p>
     ${gaps.length
       ? `<div class="search-result-list">${gaps
           .map(
@@ -1748,19 +1773,19 @@ function renderGapsTab() {
             <h3 style="margin-bottom:4px;">${esc(g.topic)}</h3>
             <p class="result-snippet" style="margin-bottom:10px;">${esc(g.reason)}</p>
             <div class="result-actions">
-              <button type="button" class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" data-search-topic="${esc(g.topic)}" data-search-field="${esc(g.field || '')}">Search NIH &amp; Textbooks →</button>
-              <button type="button" class="text-button" data-ask-topic="Give me a high-yield overview of ${esc(g.topic)} and how it connects to ${esc(currentDeckTitle)}.">Ask Lumi →</button>
+              <button type="button" class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" data-search-topic="${esc(g.topic)}" data-search-field="${esc(g.field || '')}">Search sources →</button>
+              <button type="button" class="text-button" data-ask-topic="Give me a clear overview of ${esc(g.topic)} and how it connects to ${esc(currentDeckTitle)}.">Ask Lumi →</button>
             </div>
           </article>`
           )
           .join('')}</div>`
-      : '<div class="empty">Lumi did not detect obvious curriculum gaps relative to your selected tracks for this topic.</div>'}`;
+      : '<div class="empty">No obvious topic gaps found for this upload.</div>'}`;
 }
 
 function renderSourceTab() {
   $('#tabSource').innerHTML = `
-    <p class="eyebrow">EXTRACTED &amp; PHI-SCRUBBED SOURCE TEXT</p>
-    <p class="hint" style="margin-top:0;">This is the sanitized source text used to ground your study bundle.</p>
+    <p class="eyebrow">EXTRACTED SOURCE</p>
+    <p class="hint" style="margin-top:0;">Text extracted from your notes (personal identifiers masked).</p>
     <pre style="white-space:pre-wrap;font-family:var(--font-sans);font-size:13px;line-height:1.65;max-height:460px;overflow:auto;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);">${esc(currentBundle.source || '')}</pre>`;
 }
 
@@ -1839,9 +1864,9 @@ function refreshLumiContextDropdown() {
   const select = $('#lumiContextSelect');
   if (!select) return;
   const prev = select.value;
-  const opts = ['<option value="">No attached material (General Pre-Med)</option>'];
+  const opts = ['<option value="">No attached notes</option>'];
   if (currentBundle) {
-    opts.push(`<option value="active-bundle">📎 Active Studio Deck: ${esc(currentDeckTitle)}</option>`);
+    opts.push(`<option value="active-bundle">Active Deck: ${esc(currentDeckTitle)}</option>`);
   }
   savedMaterials.forEach((d) => {
     opts.push(`<option value="deck:${esc(d.id)}">Deck: ${esc(d.deckTitle || d.title)}</option>`);
@@ -1889,7 +1914,7 @@ function appendLumiMessage(role, content, metaNote = '') {
   bubble.className = 'lumi-chat-bubble';
   const speaker = document.createElement('div');
   speaker.className = 'lumi-chat-speaker';
-  speaker.innerHTML = `<span>${role === 'user' ? 'You' : 'Lumi · Pre-Med Mentor'}</span>${metaNote ? `<span class="tag neutral">${esc(metaNote)}</span>` : ''}`;
+  speaker.innerHTML = `<span>${role === 'user' ? 'You' : 'Lumi'}</span>${metaNote ? `<span class="tag neutral">${esc(metaNote)}</span>` : ''}`;
 
   const body = document.createElement('div');
   if (role === 'user') {
@@ -1908,10 +1933,10 @@ function appendLumiMessage(role, content, metaNote = '') {
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'text-button';
-    copyBtn.textContent = 'Copy';
+    copyBtn.innerHTML = `${svgIcon('copy')} Copy`;
     copyBtn.onclick = () => {
       navigator.clipboard?.writeText(content);
-      toast('Copied Lumi’s response');
+      toast('Copied');
     };
     actions.append(copyBtn);
     bubble.append(actions);
@@ -1926,14 +1951,14 @@ function renderLumiChat() {
   if (!list) return;
   refreshLumiContextDropdown();
   const chosen = selectedFields();
-  $('#lumiChatFieldContext').textContent = 'Tracks: ' + (chosen.length ? chosen.join(', ') : 'All Pre-Med & Allied Health');
+  $('#lumiChatFieldContext').textContent = chosen.length ? chosen.join(', ') : 'All course tracks';
   list.replaceChildren();
   if (lumiChatMessages.length) {
     lumiChatMessages.forEach((m) => appendLumiMessage(m.role, m.content, m.meta || ''));
   } else {
     appendLumiMessage(
       'assistant',
-      'Hi! I’m **Lumi**, your guarded Pre-Med & Allied-Health study mentor.\n\nPick a study mode above (**Tutor**, **Socratic Coach**, **Case Vignette**, **Compare Table**, or **High-Yield Brief**), optionally attach a saved deck or built-in guide, and ask me anything you’re studying today.'
+      'Hi! I’m **Lumi**. Pick a study mode above, attach a deck or guide if you want, and ask me anything you’re working on.'
     );
   }
   list.scrollTop = list.scrollHeight;
@@ -1953,7 +1978,7 @@ async function submitLumiChat(e) {
   setStore('learnit-lumi-chat', lumiChatMessages);
   renderLumiChat();
   input.value = '';
-  status.textContent = 'Lumi is checking guardrails & thinking…';
+  status.textContent = 'Lumi is thinking…';
   lumiChatBusy = true;
   input.disabled = true;
   sendBtn.disabled = true;
@@ -1971,12 +1996,12 @@ async function submitLumiChat(e) {
       })
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Lumi could not reply just now.');
+    if (!res.ok) throw new Error(data.error || 'Lumi could not reply right now.');
 
     const gAction = data.guardrailAction || {};
-    let meta = lumiMode.toUpperCase();
-    if (gAction.intercepted) meta = 'SAFETY GUARDRAIL';
-    else if (gAction.hadPHI) meta = 'PHI REDACTED';
+    let meta = '';
+    if (gAction.intercepted) meta = 'STUDY BOUNDARY';
+    else if (gAction.hadPHI) meta = 'PRIVACY MASKED';
 
     lumiChatMessages.push({ role: 'assistant', content: data.text, meta });
     lumiChatMessages = lumiChatMessages.slice(-40);
@@ -1984,7 +2009,7 @@ async function submitLumiChat(e) {
     renderLumiChat();
 
     if (gAction.hadPHI) {
-      status.textContent = '🛡 Personal identifier(s) were automatically masked before reaching the AI provider.';
+      status.textContent = 'Personal identifiers were masked automatically.';
     } else if ((gAction.warnings || []).length) {
       status.textContent = gAction.warnings.join(' ');
     } else {
@@ -2409,12 +2434,12 @@ function renderDecks() {
   if (!list.length) {
     box.innerHTML = `
       <div class="deck-empty">
-        <p class="eyebrow">START YOUR ACTIVE-RECALL LIBRARY</p>
-        <h2>${savedMaterials.length ? 'No decks match your filter.' : 'Create your first Pre-Med Study Bundle.'}</h2>
-        <p>Upload any lecture PDF/PPTX/DOCX or paste notes—or explore the built-in Acid-Base Physiology Sample Bundle right away.</p>
+        <p class="eyebrow">GET STARTED</p>
+        <h2>${savedMaterials.length ? 'No decks match your filter.' : 'Your deck library is empty.'}</h2>
+        <p>Upload a lecture file or paste notes to build your first deck, or try the sample deck.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-          <a class="primary" href="#upload">Open Study Studio</a>
-          <button type="button" class="secondary" id="deckEmptySampleBtn">Try Sample ABG Bundle</button>
+          <a class="primary" href="#upload">Upload Notes</a>
+          <button type="button" class="secondary" id="deckEmptySampleBtn">Try Sample Deck</button>
         </div>
       </div>`;
     $('#deckEmptySampleBtn')?.addEventListener('click', loadSampleBundle);
@@ -2530,7 +2555,7 @@ function togglePomo() {
         clearInterval(pomoHandle);
         pomoRunning = false;
         pomoRemaining = pomoTotalSeconds;
-        toast('⏱ Study sprint complete! Take a 5-minute break.');
+        toast('Study sprint complete — take a 5-minute break.');
       }
       renderPomo();
     }, 1000);
@@ -2553,8 +2578,8 @@ function renderCommandResults(rawQuery = '') {
   if (q.length >= 2) {
     items.push({
       type: 'search',
-      label: `Search NIH & Biomedical Indexes for “${rawQuery.trim()}”`,
-      sub: 'StatPearls · MedlinePlus · Europe PMC · OpenAlex · PubMed · PubChem',
+      label: `Search library for “${rawQuery.trim()}”`,
+      sub: 'Textbooks, journals, and compounds',
       value: rawQuery.trim()
     });
   }
@@ -2742,7 +2767,7 @@ function updateLoginGate() {
   $('#loginGuest').hidden = hasActiveAuthSession() || refreshOnly;
   $$('[data-oauth-provider]').forEach((b) => (b.disabled = !ready || !socialAuthClient));
   if (!ready) {
-    $('#loginStatus').textContent = 'Supabase Auth is optional—check the consent box above and launch immediately with Guest Preview.';
+    $('#loginStatus').textContent = 'Check the consent box above and continue as Guest.';
   } else if ($('#loginStatus').dataset.setup === 'true') {
     $('#loginStatus').textContent = '';
     $('#loginStatus').dataset.setup = 'false';

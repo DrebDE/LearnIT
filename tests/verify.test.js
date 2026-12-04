@@ -149,7 +149,7 @@ test('HTTP integration: security headers, static isolation, guardrails endpoints
     assert.ok(homeRes.headers.get('content-security-policy')?.includes("default-src 'self'"));
     const html = await homeRes.text();
     assert.ok(html.includes('LearnIT'));
-    assert.ok(html.includes('PRE-MED STUDIO'));
+    assert.ok(html.includes('STUDY LIBRARY'));
 
     // 2. Static isolation: server.js and package.json MUST return 404!
     const leakServer = await fetch(`${base}/server.js`);
