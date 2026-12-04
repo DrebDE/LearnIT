@@ -208,5 +208,33 @@ window.LEARNIT_OPEN_TEXTBOOKS = [
     fields: ['Pre-Med Core', 'Nursing', 'MLS', 'Pharmacy'],
     description: 'Authoritative self-study manual on incidence, prevalence, screening validity, outbreak investigation, and study design.',
     url: 'https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/index.html'
+  },
+  {
+    title: 'MedlinePlus Medical Lab Tests Directory',
+    publisher: 'U.S. National Library of Medicine (NIH)',
+    fields: ['MLS', 'Nursing', 'Pre-Med Core'],
+    description: 'Comprehensive laboratory test explanations covering CBC, CMP, coagulation, urinalysis, microbiology, and blood bank assays.',
+    url: 'https://medlineplus.gov/lab-tests/'
+  },
+  {
+    title: 'Medical Microbiology (Baron, 4th ed.)',
+    publisher: 'NCBI Bookshelf · NIH',
+    fields: ['MLS', 'Biology', 'Pre-Med Core', 'Pharmacy'],
+    description: 'Full open-access clinical bacteriology, virology, mycology, parasitology, and diagnostic microbiology reference.',
+    url: 'https://www.ncbi.nlm.nih.gov/books/NBK7627/'
+  },
+  {
+    title: 'WHO Laboratory Biosafety Manual (4th ed.)',
+    publisher: 'World Health Organization',
+    fields: ['MLS', 'Biology', 'Nursing'],
+    description: 'Global standard for risk-based biosafety, specimen handling, containment, and clinical laboratory quality.',
+    url: 'https://www.who.int/publications/i/item/9789240011311'
+  },
+  {
+    title: 'DailyMed Official FDA Drug Labels',
+    publisher: 'National Library of Medicine (NIH) & FDA',
+    fields: ['Pharmacy', 'Nursing', 'Pre-Med Core'],
+    description: 'Searchable official structured product labels with mechanism of action, pharmacokinetics, dosing tables, and warnings.',
+    url: 'https://dailymed.nlm.nih.gov/dailymed/'
   }
 ];

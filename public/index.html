@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=premed-v2.1">
+  <link rel="stylesheet" href="/styles.css?v=premed-v2.2">
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -206,47 +206,66 @@
         </aside>
       </div>
 
-      <!-- Unified Search -->
+      <!-- Unified All-in-One Search -->
       <form id="searchForm" class="search-wrap">
         <div class="search-head-row">
-          <label for="searchInput">Search topics, textbooks, or compounds</label>
+          <label for="searchInput">Search all sources at once</label>
+          <div class="search-course-wrap">
+            <label class="sr-only" for="searchCourseSelect">Course filter</label>
+            <select id="searchCourseSelect" class="field-select compact" title="Scope search to a specific course">
+              <option value="">My selected tracks</option>
+              <option value="ALL">All courses</option>
+              <option value="MLS">MLS / MedTech</option>
+              <option value="Pre-Med Core">Pre-Med Core</option>
+              <option value="Biology">Biology</option>
+              <option value="Nursing">Nursing</option>
+              <option value="Psychology">Psychology</option>
+              <option value="Pharmacy">Pharmacy</option>
+            </select>
+          </div>
         </div>
         <div class="search">
           <svg class="ico search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="searchInput" type="search" placeholder="Try acid-base balance, enzyme kinetics, aspirin, action potential…">
+          <input id="searchInput" type="search" placeholder="Search any topic, lab test, disease, or drug (e.g. gram stain, prothrombin time, metformin)…">
           <button type="submit" class="primary">Search</button>
         </div>
         <div class="quick-topics" aria-label="Quick searches">
           <span>Try:</span>
+          <button type="button" class="quick-pill" data-quick-search="complete blood count" data-quick-course="MLS">CBC (MedTech)</button>
+          <button type="button" class="quick-pill" data-quick-search="gram stain" data-quick-course="MLS">Gram Stain</button>
+          <button type="button" class="quick-pill" data-quick-search="prothrombin time" data-quick-course="MLS">Prothrombin Time</button>
+          <button type="button" class="quick-pill" data-quick-search="metformin" data-quick-course="Pharmacy">Metformin</button>
           <button type="button" class="quick-pill" data-quick-search="acid-base balance">Acid-Base</button>
-          <button type="button" class="quick-pill" data-quick-search="enzyme kinetics">Enzyme Kinetics</button>
-          <button type="button" class="quick-pill" data-quick-search="pharmacokinetics">Pharmacokinetics</button>
-          <button type="button" class="quick-pill" data-quick-search="aspirin">Aspirin</button>
-          <button type="button" class="quick-pill" data-quick-search="hematology anemia">CBC &amp; Anemia</button>
           <button type="button" class="quick-pill" data-quick-search="action potential">Action Potential</button>
         </div>
       </form>
 
-      <!-- Live Search Results -->
+      <!-- Live Federated Search Results -->
       <section id="researchSection" class="research-section" hidden>
         <div class="section-head">
           <div>
-            <p class="eyebrow">SEARCH RESULTS</p>
+            <p class="eyebrow">UNIFIED LIBRARY SEARCH</p>
             <h2 id="searchResultsTitle">Results</h2>
           </div>
-          <button type="button" class="secondary" id="clearSearchBtn">Clear</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="primary" id="studyFromSearchBtn" hidden>
+              <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              Build Study Deck from Results
+            </button>
+            <button type="button" class="secondary" id="clearSearchBtn">Clear</button>
+          </div>
         </div>
         <p id="searchStatus" class="hint" aria-live="polite"></p>
 
-        <div id="pubchemCard" class="pubchem-card" hidden></div>
-        <div id="resultFilters" class="chips" aria-label="Filter results"></div>
-        <div id="searchResultList" class="search-result-list"></div>
+        <!-- Instant In-App Reference Panels (Overview, LOINC Lab Assays, ICD-10, FDA Drug, PubChem) -->
+        <div id="knowledgePanels" class="knowledge-panels" hidden></div>
 
-        <div class="external-portals-box">
-          <h3>More references</h3>
-          <div id="sourceSearchLinks" class="source-links"></div>
-        </div>
-        <p class="hint">Records link directly to their publishers or public databases. Verify dates and details with your syllabus.</p>
+        <!-- Category & Live Provider Filter Bars -->
+        <div id="resultFilters" class="chips" aria-label="Filter by source category"></div>
+        <div id="providerFilters" class="provider-strip" aria-label="Filter by database"></div>
+
+        <div id="searchResultList" class="search-result-list"></div>
+        <p class="hint">All summaries, lab specifications, and literature records are fetched live from public open-access repositories. Always verify details with your instructors and course handbook.</p>
       </section>
 
       <!-- Built-in Guides -->
@@ -616,6 +635,14 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
+  <!-- In-App Source Summary & Citation Reader -->
+  <dialog id="sourceReaderDialog" class="modal reader-modal">
+    <button type="button" class="close-btn modal-close-top" id="closeSourceReader" aria-label="Close reader">
+      <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <div id="sourceReaderBody"></div>
+  </dialog>
+
   <dialog id="cmdDialog" class="modal cmd-modal">
     <div class="cmd-head">
       <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--muted);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -733,8 +760,8 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="/data/curriculum.js?v=premed-v2.1"></script>
-  <script src="/data/guides.js?v=premed-v2.1"></script>
-  <script src="/app.js?v=premed-v2.1"></script>
+  <script src="/data/curriculum.js?v=premed-v2.2"></script>
+  <script src="/data/guides.js?v=premed-v2.2"></script>
+  <script src="/app.js?v=premed-v2.2"></script>
 </body>
 </html>

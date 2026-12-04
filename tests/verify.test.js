@@ -234,13 +234,22 @@ test('HTTP integration: security headers, static isolation, guardrails endpoints
     assert.equal(goodTxtJson.guardrails.hadPHI, true);
     assert.ok(goodTxtJson.text.includes('[REDACTED_EMAIL]'));
 
-    // 8. Live multi-source biomedical search (NIH StatPearls/MedlinePlus/Europe PMC/OpenAlex/PubChem)
-    const searchRes = await fetch(`${base}/api/search?q=aspirin&fields=Pharmacy,Pre-Med+Core`);
-    assert.equal(searchRes.status, 200);
-    const searchJson = await searchRes.json();
-    assert.ok(Array.isArray(searchJson.results), 'Search should return results array');
-    assert.ok(searchJson.results.length > 0, 'Expected live results for aspirin');
-    assert.ok(searchJson.compound?.formula === 'C9H8O4', `Expected PubChem formula C9H8O4, got ${searchJson.compound?.formula}`);
+    // 8. Live federated multi-source search: MedTech/MLS lab query (LOINC + Wikipedia + Journals/Textbooks)
+    const mlsRes = await fetch(`${base}/api/search?q=prothrombin+time&fields=MLS`);
+    assert.equal(mlsRes.status, 200);
+    const mlsJson = await mlsRes.json();
+    assert.ok(Array.isArray(mlsJson.results) && mlsJson.results.length >= 5, 'Expected rich federated results for prothrombin time');
+    assert.ok(mlsJson.activeSourceCount >= 4, `Expected >=4 live sources, got ${mlsJson.activeSourceCount}`);
+    assert.ok(Array.isArray(mlsJson.loincTests) && mlsJson.loincTests.length > 0, 'Expected NLM LOINC lab assays for MLS query');
+    assert.ok(Boolean(mlsJson.overview?.extract), 'Expected Wikipedia science overview extract');
+
+    // 9. Live federated drug search: OpenFDA Monograph + PubChem + Literature
+    const drugRes = await fetch(`${base}/api/search?q=aspirin&fields=Pharmacy,Pre-Med+Core`);
+    assert.equal(drugRes.status, 200);
+    const drugJson = await drugRes.json();
+    assert.ok(drugJson.results.length > 0, 'Expected live results for aspirin');
+    assert.equal(drugJson.compound?.formula, 'C9H8O4', `Expected PubChem formula C9H8O4, got ${drugJson.compound?.formula}`);
+    assert.ok(Boolean(drugJson.fdaDrug?.genericName), 'Expected OpenFDA drug monograph for aspirin');
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

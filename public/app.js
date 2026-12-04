@@ -125,9 +125,11 @@ let securityResumeGuest = false;
 let aiStatus = { configured: false, model: '' };
 
 // Search state
+let currentSearchPayload = null;
 let currentSearchResults = [];
 let currentCompound = null;
-let activeSearchFilter = 'All results';
+let activeSearchFilter = 'All sources';
+let activeProviderFilter = 'ALL';
 let currentSearchTerm = '';
 let currentSearchFields = [];
 let searchFieldOverride = '';
@@ -575,7 +577,7 @@ function renderHome(localMatches = null, query = '') {
 }
 
 // ---------------------------------------------------------------------------
-// Multi-Source Biomedical Search (StatPearls, MedlinePlus, Europe PMC, OpenAlex, PubMed, PubChem)
+// Unified Federated Multi-Source Search (15+ Live Sources in One Search)
 // ---------------------------------------------------------------------------
 function localGuideSearch(q) {
   const term = q.trim().toLowerCase();
@@ -585,68 +587,174 @@ function localGuideSearch(q) {
   );
 }
 
-function resourceSearchMarkup(q, scope) {
-  const scopedQ = encodeURIComponent(q);
-  const links = [
-    ['OpenStax Textbooks', 'Peer-reviewed open pre-med textbooks', 'https://www.google.com/search?q=' + encodeURIComponent(`site:openstax.org ${q}`)],
-    ['NCBI StatPearls & Books', 'NIH clinical & basic science chapters', 'https://www.ncbi.nlm.nih.gov/books/?term=' + scopedQ],
-    ['NIH MedlinePlus', 'Authoritative NLM health references', 'https://vsearch.nlm.nih.gov/vivisimo/cgi-bin/query-meta?v%3Aproject=medlineplus&query=' + scopedQ],
-    ['LibreTexts Medicine/Bio', 'Open university science textbooks', 'https://www.google.com/search?q=' + encodeURIComponent(`site:libretexts.org ${q}`)],
-    ['Google Scholar', 'Broad peer-reviewed literature & citations', 'https://scholar.google.com/scholar?q=' + scopedQ],
-    ['WHO & CDC References', 'Public-health & lab biosafety guidelines', 'https://www.google.com/search?q=' + encodeURIComponent(`(site:who.int OR site:cdc.gov) ${q}`)]
-  ];
-  return links
-    .map(
-      ([title, desc, url]) =>
-        `<a class="source-link" href="${safeHref(url)}" target="_blank" rel="noopener noreferrer"><b>${esc(title)} ↗</b><small>${esc(desc)}</small></a>`
-    )
-    .join('');
-}
-
-function renderPubChemCard(compound) {
-  const box = $('#pubchemCard');
+function renderKnowledgePanels(data) {
+  const box = $('#knowledgePanels');
   if (!box) return;
-  if (!compound) {
+  if (!data) {
     box.hidden = true;
     box.innerHTML = '';
     return;
   }
-  box.hidden = false;
-  box.innerHTML = `
-    <div class="pubchem-grid">
-      <div>
-        <span class="tag accent">NIH PUBCHEM · COMPOUND QUICK-CARD</span>
-        <h3 style="margin:8px 0 4px;font-size:1.2rem;">${esc(compound.title)}</h3>
-        ${compound.iupacName ? `<p class="hint" style="margin:0;">IUPAC: ${esc(compound.iupacName)}</p>` : ''}
-        <div class="pubchem-props">
-          ${compound.formula ? `<span>Formula: <b>${esc(compound.formula)}</b></span>` : ''}
-          ${compound.molecularWeight ? `<span>MW: <b>${esc(compound.molecularWeight)}</b></span>` : ''}
-          ${compound.xLogP !== null && compound.xLogP !== undefined ? `<span>XLogP: <b>${esc(compound.xLogP)}</b></span>` : ''}
-          ${compound.hDonors !== null && compound.hDonors !== undefined ? `<span>H-Donors: <b>${esc(compound.hDonors)}</b></span>` : ''}
-          ${compound.hAcceptors !== null && compound.hAcceptors !== undefined ? `<span>H-Acceptors: <b>${esc(compound.hAcceptors)}</b></span>` : ''}
+
+  const cards = [];
+
+  // 1. Instant Topic Overview (Wikipedia Science & Medicine)
+  if (data.overview?.extract) {
+    const ov = data.overview;
+    cards.push(`
+      <article class="k-card overview-k">
+        <div class="k-card-head">
+          <div>
+            <span class="tag">TOPIC OVERVIEW · WIKIPEDIA</span>
+            <h3>${esc(ov.title)}</h3>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" href="${safeHref(ov.url)}" target="_blank" rel="noopener noreferrer">Full Article ↗</a>
+            <button type="button" class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" data-ask-topic="Explain ${esc(ov.title)} clearly with mechanisms and high-yield exam takeaways.">Ask Lumi</button>
+          </div>
         </div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="primary" href="${safeHref(compound.url)}" target="_blank" rel="noopener noreferrer">Open PubChem CID ${esc(compound.cid)} ↗</a>
-        <button type="button" class="secondary" data-ask-topic="Explain the pharmacology, biochemical mechanism, and key properties of ${esc(compound.title)}.">Ask Lumi</button>
-      </div>
-    </div>`;
+        <p>${esc(ov.extract)}</p>
+      </article>`);
+  }
+
+  // 2. MedTech / Clinical Laboratory Assays (NLM LOINC)
+  if (Array.isArray(data.loincTests) && data.loincTests.length) {
+    cards.push(`
+      <article class="k-card loinc-k">
+        <div class="k-card-head">
+          <div>
+            <span class="tag accent">NLM LOINC · CLINICAL LAB ASSAYS</span>
+            <h3>Standardized Laboratory Tests (${data.loincTests.length})</h3>
+          </div>
+          <button type="button" class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" id="loincOpenLabsBtn">${svgIcon('flask')} Reference Ranges</button>
+        </div>
+        <div class="loinc-table-wrap">
+          <table class="loinc-table">
+            <thead><tr><th>LOINC</th><th>Laboratory Assay</th><th>Component</th><th>Method</th></tr></thead>
+            <tbody>
+              ${data.loincTests
+                .map(
+                  (t) => `
+                <tr>
+                  <td class="loinc-code"><a href="${safeHref(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.code)} ↗</a></td>
+                  <td><b>${esc(t.name)}</b></td>
+                  <td>${esc(t.component || '—')}</td>
+                  <td>${esc(t.method || 'Standard assay')}</td>
+                </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      </article>`);
+  }
+
+  // 3. Medical Conditions & ICD-10-CM Codes (NLM)
+  if (Array.isArray(data.conditions) && data.conditions.length) {
+    cards.push(`
+      <article class="k-card">
+        <span class="tag neutral">NLM CLINICAL TABLES · CONDITIONS &amp; ICD-10</span>
+        <div class="cond-list" style="margin-top:10px;">
+          ${data.conditions
+            .map(
+              (c) => `
+            <span class="cond-pill">
+              <b>${esc(c.name)}</b>
+              ${c.icd10 ? `<code>${esc(c.icd10)}</code>` : ''}
+            </span>`
+            )
+            .join('')}
+        </div>
+      </article>`);
+  }
+
+  // 4. Official FDA Drug Monograph (OpenFDA)
+  if (data.fdaDrug) {
+    const d = data.fdaDrug;
+    cards.push(`
+      <article class="k-card fda-k">
+        <div class="k-card-head">
+          <div>
+            <span class="tag amber">OPENFDA · DRUG MONOGRAPH</span>
+            <h3>${esc(d.genericName)} ${d.brandNames?.length ? `<small style="font-weight:500;color:var(--muted);">(${esc(d.brandNames.join(', '))})</small>` : ''}</h3>
+            ${d.pharmClass?.length ? `<p class="hint" style="margin:2px 0 0;">Class: ${esc(d.pharmClass.join(' · '))}${d.route?.length ? ` · Route: ${esc(d.route.join(', '))}` : ''}</p>` : ''}
+          </div>
+          <a class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" href="${safeHref(d.url)}" target="_blank" rel="noopener noreferrer">DailyMed Label ↗</a>
+        </div>
+        <div class="fda-sections">
+          ${d.moa ? `<div class="fda-block"><b>Mechanism / Pharmacology</b>${esc(d.moa)}</div>` : ''}
+          ${d.indications ? `<div class="fda-block"><b>Indications &amp; Usage</b>${esc(d.indications)}</div>` : ''}
+          ${d.adverse ? `<div class="fda-block"><b>Key Adverse Reactions / Warnings</b>${esc(d.adverse)}</div>` : ''}
+        </div>
+        <p class="hint">FDA labeling excerpt for educational study only; not prescribing guidance.</p>
+      </article>`);
+  }
+
+  // 5. NIH PubChem Chemical Properties Card
+  if (data.compound) {
+    const c = data.compound;
+    cards.push(`
+      <article class="k-card pubchem-k">
+        <div class="pubchem-grid">
+          <div>
+            <span class="tag accent">NIH PUBCHEM · COMPOUND</span>
+            <h3 style="margin:6px 0 4px;">${esc(c.title)}</h3>
+            ${c.iupacName ? `<p class="hint" style="margin:0;">IUPAC: ${esc(c.iupacName)}</p>` : ''}
+            <div class="pubchem-props">
+              ${c.formula ? `<span>Formula: <b>${esc(c.formula)}</b></span>` : ''}
+              ${c.molecularWeight ? `<span>MW: <b>${esc(c.molecularWeight)}</b></span>` : ''}
+              ${c.xLogP !== null && c.xLogP !== undefined ? `<span>XLogP: <b>${esc(c.xLogP)}</b></span>` : ''}
+              ${c.hDonors !== null && c.hDonors !== undefined ? `<span>H-Donors: <b>${esc(c.hDonors)}</b></span>` : ''}
+              ${c.hAcceptors !== null && c.hAcceptors !== undefined ? `<span>H-Acceptors: <b>${esc(c.hAcceptors)}</b></span>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="primary" href="${safeHref(c.url)}" target="_blank" rel="noopener noreferrer">PubChem CID ${esc(c.cid)} ↗</a>
+            <button type="button" class="secondary" data-ask-topic="Explain the chemistry, pharmacology, and key mechanisms of ${esc(c.title)}.">Ask Lumi</button>
+          </div>
+        </div>
+      </article>`);
+  }
+
+  box.hidden = !cards.length;
+  box.innerHTML = cards.join('');
+  $('#loincOpenLabsBtn')?.addEventListener('click', openLabDrawer);
 }
 
 function renderResultFilters() {
-  const options = ['All results', 'Textbooks & StatPearls', 'NIH MedlinePlus', 'Review articles', 'Open access'];
+  const options = ['All sources', 'Textbooks & StatPearls', 'Peer-Reviewed Papers', 'Free Full Text', 'Clinical & Lab'];
   $('#resultFilters').innerHTML = options
     .map((name) => `<button class="chip ${activeSearchFilter === name ? 'active' : ''}" type="button" data-result-filter="${esc(name)}">${esc(name)}</button>`)
     .join('');
 }
 
+function renderProviderFilters() {
+  const box = $('#providerFilters');
+  if (!box) return;
+  const counts = currentSearchPayload?.providerCounts || {};
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) {
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML =
+    `<button type="button" class="provider-pill ${activeProviderFilter === 'ALL' ? 'active' : ''}" data-provider-filter="ALL">All databases (${currentSearchResults.length})</button>` +
+    entries
+      .map(
+        ([name, count]) =>
+          `<button type="button" class="provider-pill ${activeProviderFilter === name ? 'active' : ''}" data-provider-filter="${esc(name)}">${esc(name)} (${count})</button>`
+      )
+      .join('');
+}
+
 function tierBadgeMarkup(item) {
   const map = {
-    statpearls: ['tag success', 'StatPearls (Peer-Reviewed)'],
-    textbook: ['tag success', 'Open Textbook'],
+    statpearls: ['tag success', 'StatPearls'],
+    textbook: ['tag success', 'Textbook'],
     nih_ref: ['tag accent', 'NIH MedlinePlus'],
     review: ['tag amber', 'Review Article'],
-    open_access: ['tag', 'Open Access'],
+    open_access: ['tag', 'Free Full Text'],
+    trial: ['tag accent', 'Clinical Trial'],
     journal: ['tag neutral', 'Research Paper']
   };
   const [cls, label] = map[item.evidenceTier] || ['tag neutral', item.type || 'Source'];
@@ -655,16 +763,17 @@ function tierBadgeMarkup(item) {
 
 function renderResultCards() {
   const filtered = currentSearchResults.filter((r) => {
-    if (activeSearchFilter === 'All results') return true;
-    if (activeSearchFilter === 'Textbooks & StatPearls') return r.evidenceTier === 'statpearls' || r.evidenceTier === 'textbook';
-    if (activeSearchFilter === 'NIH MedlinePlus') return r.evidenceTier === 'nih_ref';
-    if (activeSearchFilter === 'Review articles') return r.evidenceTier === 'review';
-    if (activeSearchFilter === 'Open access') return Boolean(r.fullText);
+    if (activeProviderFilter !== 'ALL' && !(r.providers || [r.provider]).includes(activeProviderFilter)) return false;
+    if (activeSearchFilter === 'All sources') return true;
+    if (activeSearchFilter === 'Textbooks & StatPearls') return r.evidenceTier === 'statpearls' || r.evidenceTier === 'textbook' || r.category === 'textbooks';
+    if (activeSearchFilter === 'Peer-Reviewed Papers') return r.evidenceTier === 'review' || r.evidenceTier === 'journal' || r.evidenceTier === 'open_access';
+    if (activeSearchFilter === 'Free Full Text') return Boolean(r.fullText);
+    if (activeSearchFilter === 'Clinical & Lab') return r.evidenceTier === 'nih_ref' || r.evidenceTier === 'trial' || r.category === 'clinical';
     return true;
   });
 
   if (!filtered.length) {
-    $('#searchResultList').innerHTML = `<div class="empty">No results in this filter category for “${esc(currentSearchTerm)}”. Switch to “All results” or try broader terms.</div>`;
+    $('#searchResultList').innerHTML = `<div class="empty">No records match this filter for “${esc(currentSearchTerm)}”. Switch back to “All sources”.</div>`;
     return;
   }
 
@@ -687,8 +796,8 @@ function renderResultCards() {
           ${meta ? `<p class="result-meta">${meta}</p>` : ''}
           ${r.snippet ? `<p class="result-snippet">${esc(r.snippet)}</p>` : ''}
           <div class="result-actions">
-            <a href="${link}" target="_blank" rel="noopener noreferrer">Open Record ↗</a>
-            ${ft}
+            <button type="button" class="primary" style="min-height:32px;padding:4px 11px;font-size:12px;" data-read-source="${esc(r.id)}">Read Summary</button>
+            ${ft || `<a class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" href="${link}" target="_blank" rel="noopener noreferrer">Open Source ↗</a>`}
             <button type="button" class="text-button" data-bookmark-url="${esc(r.url)}" data-bookmark-title="${esc(r.title)}" data-bookmark-source="${esc(providers)}">${isSaved ? svgIcon('bookmarkFill') + ' Saved' : svgIcon('bookmark') + ' Save'}</button>
             <button type="button" class="text-button" data-ask-topic="Explain the core concepts behind: ${esc(r.title)}">Ask Lumi →</button>
           </div>
@@ -697,28 +806,137 @@ function renderResultCards() {
     .join('');
 }
 
+function formatApaCitation(item) {
+  const auth = item.authors?.length ? item.authors.join(', ') : item.provider;
+  const yr = item.year ? `(${item.year}).` : '(n.d.).';
+  const venue = item.venue ? `${item.venue}.` : '';
+  const ref = item.doi ? `https://doi.org/${item.doi}` : item.url;
+  return `${auth} ${yr} ${item.title}. ${venue} ${ref}`.replace(/\s+/g, ' ').trim();
+}
+
+function openSourceReader(id) {
+  const item = currentSearchResults.find((r) => r.id === id);
+  if (!item) return;
+  const apa = formatApaCitation(item);
+  const fullTextBody = item.fullSnippet || item.snippet || 'No abstract was supplied by this publisher. Open the full record below to read the complete paper.';
+  const meta = [item.authors?.join(', '), item.venue, item.year].filter(Boolean).join(' · ');
+
+  $('#sourceReaderBody').innerHTML = `
+    <div class="result-labels">
+      ${tierBadgeMarkup(item)}
+      <span class="tag neutral">${esc((item.providers || [item.provider]).join(' · '))}</span>
+      ${item.citations ? `<span class="tag neutral">${item.citations.toLocaleString()} citations</span>` : ''}
+    </div>
+    <h2 style="margin:10px 0 4px;">${esc(item.title)}</h2>
+    ${meta ? `<p class="hint" style="margin:0;">${esc(meta)}</p>` : ''}
+    <div class="reader-body-text">${esc(fullTextBody)}</div>
+    <div class="reader-citation"><b>Citation (APA):</b> ${esc(apa)}</div>
+    <div class="output-actions">
+      <a class="primary" href="${safeHref(item.fullText || item.url)}" target="_blank" rel="noopener noreferrer">Open Full Source ↗</a>
+      <button type="button" class="secondary" id="readerSendStudioBtn">Send to Study Studio</button>
+      <button type="button" class="secondary" id="readerCopyCiteBtn">${svgIcon('copy')} Copy Citation</button>
+      <button type="button" class="text-button" id="readerAskLumiBtn">Ask Lumi →</button>
+    </div>`;
+
+  $('#readerCopyCiteBtn').onclick = () => {
+    navigator.clipboard?.writeText(apa);
+    toast('Citation copied');
+  };
+  $('#readerSendStudioBtn').onclick = () => {
+    $('#sourceReaderDialog').close();
+    sendTextToStudyStudio(item.title, `${item.title}\nSource: ${meta}\n\n${fullTextBody}`);
+  };
+  $('#readerAskLumiBtn').onclick = () => {
+    $('#sourceReaderDialog').close();
+    navigate('chat');
+    $('#lumiChatInput').value = `Break down this source for my coursework: "${item.title}" — ${fullTextBody.slice(0, 700)}`;
+    $('#lumiChatInput').focus();
+  };
+  $('#sourceReaderDialog').showModal();
+}
+
+function sendTextToStudyStudio(title, compiledText) {
+  navigate('upload');
+  // Switch to Paste Notes tab and auto-prepare
+  $$('[data-input-mode]').forEach((b) => b.classList.toggle('active', b.dataset.inputMode === 'paste'));
+  $('#fileInputPane').hidden = true;
+  $('#pasteInputPane').hidden = false;
+  $('#pasteTitleInput').value = String(title || 'Study Notes').slice(0, 80);
+  $('#pasteNotesInput').value = compiledText;
+  handlePastedNotes();
+}
+
+function buildCombinedSearchNotes() {
+  if (!currentSearchPayload) return '';
+  const parts = [`Topic: ${currentSearchTerm} (${currentSearchFields.join(', ')})`];
+  if (currentSearchPayload.overview?.extract) {
+    parts.push(`OVERVIEW (${currentSearchPayload.overview.title}):\n${currentSearchPayload.overview.extract}`);
+  }
+  if (currentSearchPayload.loincTests?.length) {
+    parts.push(
+      'CLINICAL LABORATORY ASSAYS (LOINC):\n' +
+        currentSearchPayload.loincTests.map((t) => `- ${t.code}: ${t.name} (Method: ${t.method || 'Standard'})`).join('\n')
+    );
+  }
+  if (currentSearchPayload.fdaDrug) {
+    const d = currentSearchPayload.fdaDrug;
+    parts.push(`PHARMACOLOGY (${d.genericName}):\nMOA: ${d.moa}\nIndications: ${d.indications}\nAdverse Reactions: ${d.adverse}`);
+  }
+  if (currentSearchPayload.compound) {
+    const c = currentSearchPayload.compound;
+    parts.push(`COMPOUND (${c.title}): Formula ${c.formula}, MW ${c.molecularWeight}, IUPAC: ${c.iupacName}`);
+  }
+  const topWithText = currentSearchResults.filter((r) => (r.fullSnippet || r.snippet || '').length > 60).slice(0, 8);
+  if (topWithText.length) {
+    parts.push(
+      'LITERATURE & TEXTBOOK SUMMARIES:\n' +
+        topWithText.map((r, i) => `${i + 1}. ${r.title} (${r.provider}, ${r.year || 'n.d.'}): ${r.fullSnippet || r.snippet}`).join('\n\n')
+    );
+  }
+  return parts.join('\n\n');
+}
+
 async function runSearch(q, scopeOverride = '') {
   const term = String(q || '').trim();
   if (!term) {
     $('#researchSection').hidden = true;
+    currentSearchPayload = null;
     currentSearchResults = [];
     currentCompound = null;
     renderHome();
     return;
   }
-  const scope = scopeOverride ? [scopeOverride] : searchFieldOverride ? [searchFieldOverride] : searchFields();
+
+  const courseDropdown = $('#searchCourseSelect')?.value || '';
+  let scope;
+  if (scopeOverride) {
+    scope = [scopeOverride];
+    if ($('#searchCourseSelect') && [...$('#searchCourseSelect').options].some((o) => o.value === scopeOverride)) {
+      $('#searchCourseSelect').value = scopeOverride;
+    }
+  } else if (searchFieldOverride) {
+    scope = [searchFieldOverride];
+  } else if (courseDropdown === 'ALL') {
+    scope = [...AVAILABLE_FIELDS];
+  } else if (courseDropdown) {
+    scope = [courseDropdown];
+  } else {
+    scope = searchFields();
+  }
   searchFieldOverride = '';
   currentSearchTerm = term;
   currentSearchFields = scope;
 
   renderHome(localGuideSearch(term), term);
   $('#researchSection').hidden = false;
-  $('#searchResultsTitle').textContent = `Results for “${term}”`;
-  $('#searchStatus').textContent = `Searching textbooks & literature for ${scope.join(', ')}…`;
-  $('#sourceSearchLinks').innerHTML = resourceSearchMarkup(term, scope);
-  $('#pubchemCard').hidden = true;
+  $('#studyFromSearchBtn').hidden = true;
+  $('#searchResultsTitle').textContent = `“${term}” · ${scope.length >= AVAILABLE_FIELDS.length ? 'All Courses' : scope.join(', ')}`;
+  $('#searchStatus').textContent = 'Searching textbooks, journals, lab standards, and clinical databases…';
+  $('#knowledgePanels').hidden = true;
+  $('#knowledgePanels').innerHTML = '';
   $('#resultFilters').innerHTML = '';
-  $('#searchResultList').innerHTML = '<div class="empty" aria-live="polite">Searching references…</div>';
+  $('#providerFilters').innerHTML = '';
+  $('#searchResultList').innerHTML = '<div class="empty" aria-live="polite">Searching all online sources at once…</div>';
   $('#researchSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   try {
@@ -727,18 +945,26 @@ async function runSearch(q, scopeOverride = '') {
     const res = await fetch(`/api/search?${params}`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Search temporarily unavailable.');
+
+    currentSearchPayload = data;
     currentSearchResults = data.results || [];
     currentCompound = data.compound || null;
-    const errors = Object.values(data.errors || {}).filter(Boolean);
-    $('#searchStatus').textContent = `${currentSearchResults.length} results found.${errors.length ? ' Some sources did not respond.' : ''}`;
-    activeSearchFilter = 'All results';
-    renderPubChemCard(currentCompound);
+    activeSearchFilter = 'All sources';
+    activeProviderFilter = 'ALL';
+
+    const srcCount = data.activeSourceCount || Object.keys(data.providerCounts || {}).length;
+    $('#searchStatus').textContent = `${currentSearchResults.length} records pulled from ${srcCount} live online sources in one search.`;
+    $('#studyFromSearchBtn').hidden = !(currentSearchResults.length || data.overview || data.fdaDrug || data.loincTests?.length);
+
+    renderKnowledgePanels(data);
     renderResultFilters();
+    renderProviderFilters();
     renderResultCards();
   } catch (err) {
+    currentSearchPayload = null;
     currentSearchResults = [];
     $('#searchStatus').textContent = `Search unavailable: ${err.message}`;
-    $('#searchResultList').innerHTML = '<div class="empty">Live search is temporarily unavailable. Use the reference links below.</div>';
+    $('#searchResultList').innerHTML = '<div class="empty">Live search is temporarily unavailable. Try again in a moment.</div>';
   }
 }
 
@@ -3107,6 +3333,15 @@ $('#cmdInput')?.addEventListener('keydown', (e) => {
 
 $('#openGuardrailsInfo')?.addEventListener('click', () => $('#guardrailsDialog').showModal());
 $('#closeGuardrailsDialog')?.addEventListener('click', () => $('#guardrailsDialog').close());
+$('#closeSourceReader')?.addEventListener('click', () => $('#sourceReaderDialog').close());
+$('#studyFromSearchBtn')?.addEventListener('click', () => {
+  const compiled = buildCombinedSearchNotes();
+  if (compiled.length < 60) {
+    toast('Not enough summary text yet to build a deck.');
+    return;
+  }
+  sendTextToStudyStudio(currentSearchTerm, compiled);
+});
 
 // Settings, Welcome & Account Modals
 $('#settingsBtn')?.addEventListener('click', () => {
@@ -3312,7 +3547,7 @@ document.addEventListener('click', async (e) => {
   if (qp) {
     $('#searchInput').value = qp.dataset.quickSearch;
     navigate('home');
-    runSearch(qp.dataset.quickSearch);
+    runSearch(qp.dataset.quickSearch, qp.dataset.quickCourse || '');
     return;
   }
 
@@ -3345,12 +3580,24 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
-  // Search filter chips
+  // Search category & provider filter chips + In-App Reader
   const rf = t.closest('[data-result-filter]');
   if (rf) {
     activeSearchFilter = rf.dataset.resultFilter;
     renderResultFilters();
     renderResultCards();
+    return;
+  }
+  const pf = t.closest('[data-provider-filter]');
+  if (pf) {
+    activeProviderFilter = pf.dataset.providerFilter;
+    renderProviderFilters();
+    renderResultCards();
+    return;
+  }
+  const rd = t.closest('[data-read-source]');
+  if (rd) {
+    openSourceReader(rd.dataset.readSource);
     return;
   }
 
