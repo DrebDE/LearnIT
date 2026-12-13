@@ -210,7 +210,11 @@ function updateStudyStreak() {
 // ---------------------------------------------------------------------------
 function applyTheme(theme) {
   const normalized = theme === 'dark' ? 'black' : theme || 'light';
-  document.documentElement.dataset.theme = normalized;
+  const root = document.documentElement;
+  root.classList.add('theme-switching');
+  root.dataset.theme = normalized;
+  void root.offsetHeight;
+  requestAnimationFrame(() => root.classList.remove('theme-switching'));
   const themeBtn = $('#themeCycleBtn');
   if (themeBtn) {
     themeBtn.innerHTML = normalized === 'black' ? svgIcon('sun', 'ico-sm') : svgIcon('moon', 'ico-sm');
@@ -939,7 +943,7 @@ async function runSearch(q, scopeOverride = '') {
   $('#knowledgePanels').innerHTML = '';
   $('#resultFilters').innerHTML = '';
   $('#providerFilters').innerHTML = '';
-  $('#searchResultList').innerHTML = '<div class="empty" aria-live="polite">Searching all online sources at once…</div>';
+  $('#searchResultList').innerHTML = '<div class="empty" aria-live="polite">Searching sources…</div>';
   $('#researchSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   try {
@@ -947,7 +951,7 @@ async function runSearch(q, scopeOverride = '') {
     const params = new URLSearchParams({ q: term, fields: scope.join(',') });
     const res = await fetch(`/api/search?${params}`);
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Search temporarily unavailable.');
+    if (!res.ok) throw new Error(data.error || 'Search unavailable.');
 
     currentSearchPayload = data;
     currentSearchResults = data.results || [];
@@ -956,7 +960,7 @@ async function runSearch(q, scopeOverride = '') {
     activeProviderFilter = 'ALL';
 
     const srcCount = data.activeSourceCount || Object.keys(data.providerCounts || {}).length;
-    $('#searchStatus').textContent = `${currentSearchResults.length} records pulled from ${srcCount} live online sources in one search.`;
+    $('#searchStatus').textContent = `${currentSearchResults.length} results · ${srcCount} sources`;
     $('#studyFromSearchBtn').hidden = !(currentSearchResults.length || data.overview || data.fdaDrug || data.loincTests?.length);
 
     renderKnowledgePanels(data);
@@ -1084,7 +1088,6 @@ function openGuide(id) {
     <div class="study-header-meta">
       <span class="tag">${esc(g.field)}</span>
       <span class="tag neutral">${esc(g.difficulty || 'Core')} · ${esc(g.readTime || '6 min')}</span>
-      <span class="tag accent">Hover underlined terms for instant glossary</span>
     </div>
     <h1>${esc(g.title)}</h1>
     <p class="lede" style="font-size:15.5px;color:var(--muted);">${esc(g.description)}</p>
@@ -2097,31 +2100,25 @@ function renderExamQuizTab() {
 
 function renderGapsTab() {
   const gaps = currentBundle.missingTopics || [];
-  $('#tabGaps').innerHTML = `
-    <p class="eyebrow">CURRICULUM COMPARISON</p>
-    <p class="hint" style="margin-top:0;margin-bottom:14px;">Possible uncovered areas compared against selected curriculum suggestions. Always follow your school’s syllabus.</p>
-    ${gaps.length
-      ? `<div class="search-result-list">${gaps
-          .map(
-            (g) => `
-          <article class="search-result-card">
-            <h3 style="margin-bottom:4px;">${esc(g.topic)}</h3>
-            <p class="result-snippet" style="margin-bottom:10px;">${esc(g.reason)}</p>
-            <div class="result-actions">
-              <button type="button" class="secondary" style="min-height:32px;padding:4px 10px;font-size:12px;" data-search-topic="${esc(g.topic)}" data-search-field="${esc(g.field || '')}">Search sources →</button>
-              <button type="button" class="text-button" data-ask-topic="Give me a clear overview of ${esc(g.topic)} and how it connects to ${esc(currentDeckTitle)}.">Ask Lumi →</button>
-            </div>
-          </article>`
-          )
-          .join('')}</div>`
-      : '<div class="empty">No obvious topic gaps found for this upload.</div>'}`;
+  $('#tabGaps').innerHTML = gaps.length
+    ? `<div class="search-result-list">${gaps
+        .map(
+          (g) => `
+        <article class="search-result-card">
+          <h3 style="margin-bottom:4px;">${esc(g.topic)}</h3>
+          <p class="result-snippet" style="margin-bottom:10px;">${esc(g.reason)}</p>
+          <div class="result-actions">
+            <button type="button" class="secondary" style="height:30px;padding:0 10px;font-size:12px;" data-search-topic="${esc(g.topic)}" data-search-field="${esc(g.field || '')}">Search →</button>
+            <button type="button" class="text-button" data-ask-topic="Give me a clear overview of ${esc(g.topic)} and how it connects to ${esc(currentDeckTitle)}.">Ask Lumi →</button>
+          </div>
+        </article>`
+        )
+        .join('')}</div>`
+    : '<div class="empty">No topic gaps detected.</div>';
 }
 
 function renderSourceTab() {
-  $('#tabSource').innerHTML = `
-    <p class="eyebrow">EXTRACTED SOURCE</p>
-    <p class="hint" style="margin-top:0;">Text extracted from your notes (personal identifiers masked).</p>
-    <pre style="white-space:pre-wrap;font-family:var(--font-sans);font-size:13px;line-height:1.65;max-height:460px;overflow:auto;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);">${esc(currentBundle.source || '')}</pre>`;
+  $('#tabSource').innerHTML = `<pre style="white-space:pre-wrap;font-family:var(--font-sans);font-size:13px;line-height:1.65;max-height:480px;overflow:auto;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);margin:0;">${esc(currentBundle.source || '')}</pre>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -2480,15 +2477,12 @@ function renderLumiChat() {
   if (!list) return;
   refreshLumiContextDropdown();
   const chosen = selectedFields();
-  $('#lumiChatFieldContext').textContent = chosen.length ? chosen.join(', ') : 'All course tracks';
+  $('#lumiChatFieldContext').textContent = chosen.length ? chosen.join(', ') : 'All tracks';
   list.replaceChildren();
   if (lumiChatMessages.length) {
     lumiChatMessages.forEach((m) => appendLumiMessage(m.role, m.content, m.meta || ''));
   } else {
-    appendLumiMessage(
-      'assistant',
-      'Hi! I’m **Lumi**. Pick a study mode above, attach a deck or guide if you want, and ask me anything you’re working on.'
-    );
+    appendLumiMessage('assistant', 'Ask a question or attach a deck above to study together.');
   }
   list.scrollTop = list.scrollHeight;
 }
@@ -2842,14 +2836,14 @@ async function loadSavedMaterials() {
           await writeLocalMaterial(item);
         } catch {}
       }
-      setLibraryStatus('Personal Pre-Med deck library synced to your Supabase account.');
+      setLibraryStatus('');
     } catch (err) {
       savedMaterials = local;
-      setLibraryStatus('Showing device-saved decks (cloud sync unavailable: ' + err.message + ')');
+      setLibraryStatus('Offline mode — cloud sync unavailable.');
     }
   } else {
     savedMaterials = local;
-    setLibraryStatus('Guest decks are stored locally in this browser. Sign in to sync across devices.');
+    setLibraryStatus('');
   }
 
   renderDecks();
@@ -2957,18 +2951,17 @@ function renderDecks() {
   else list.sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
 
   if ($('#deckCount')) {
-    $('#deckCount').textContent = `${savedMaterials.length} ${savedMaterials.length === 1 ? 'deck' : 'decks'} · ${libraryUserId() ? 'cloud synced' : 'this device'}`;
+    $('#deckCount').textContent = `${savedMaterials.length} ${savedMaterials.length === 1 ? 'deck' : 'decks'}`;
   }
 
   if (!list.length) {
     box.innerHTML = `
       <div class="deck-empty">
-        <p class="eyebrow">GET STARTED</p>
-        <h2>${savedMaterials.length ? 'No decks match your filter.' : 'Your deck library is empty.'}</h2>
-        <p>Upload a lecture file or paste notes to build your first deck, or try the sample deck.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <h2>${savedMaterials.length ? 'No matching decks' : 'No decks yet'}</h2>
+        <p>${savedMaterials.length ? 'Try another search term.' : 'Upload notes in Studio or open the sample deck.'}</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
           <a class="primary" href="#upload">Upload Notes</a>
-          <button type="button" class="secondary" id="deckEmptySampleBtn">Try Sample Deck</button>
+          <button type="button" class="secondary" id="deckEmptySampleBtn">Sample Deck</button>
         </div>
       </div>`;
     $('#deckEmptySampleBtn')?.addEventListener('click', loadSampleBundle);
@@ -3023,11 +3016,11 @@ function renderHistory() {
           (h, i) => `
       <div class="history-item">
         <div><b>${esc(h.title)}</b><small>${esc(h.field || 'Pre-Med')} · ${esc(h.date || 'Recently opened')}</small></div>
-        <button type="button" class="secondary" data-history="${i}">Open Guide</button>
+        <button type="button" class="secondary" data-history="${i}">Open</button>
       </div>`
         )
         .join('')
-    : '<div class="empty">No recently opened guides yet. Open any high-yield guide from Home or Library.</div>';
+    : '<div class="empty">No recent guides yet.</div>';
 }
 
 // ---------------------------------------------------------------------------
@@ -3284,20 +3277,21 @@ async function supabaseSessionAction(action, refreshToken = '', accessToken = ''
 function updateLoginGate() {
   const ready = Boolean(authConfig.authConfigured);
   const refreshOnly = securityRefreshOnly && (hasActiveAuthSession() || securityResumeGuest);
-  $('#loginTitle').textContent = refreshOnly ? 'Quick Security Renewal' : accountMode === 'signup' ? 'Create LearnIT Account' : 'Sign in to LearnIT';
+  $('#loginTitle').textContent = refreshOnly ? 'Security Check' : accountMode === 'signup' ? 'Create account' : 'Sign in';
   $('#loginSubmit').textContent = accountMode === 'signup' ? 'Create account' : 'Sign in';
   $('#loginToggle').textContent = ready
     ? accountMode === 'signup'
-      ? 'Already have an account? Sign in'
-      : 'New to LearnIT? Create account'
-    : 'Email accounts not configured yet';
+      ? 'Sign in instead'
+      : 'Create account'
+    : '';
+  $('#loginToggle').hidden = !ready;
   $('#loginSubmit').disabled = !ready;
   $('#loginToggle').disabled = !ready;
   $('#loginContinue').hidden = !refreshOnly;
   $('#loginGuest').hidden = hasActiveAuthSession() || refreshOnly;
   $$('[data-oauth-provider]').forEach((b) => (b.disabled = !ready || !socialAuthClient));
   if (!ready) {
-    $('#loginStatus').textContent = 'Check the consent box above and continue as Guest.';
+    $('#loginStatus').textContent = 'Check the box above and continue as Guest.';
   } else if ($('#loginStatus').dataset.setup === 'true') {
     $('#loginStatus').textContent = '';
     $('#loginStatus').dataset.setup = 'false';
@@ -3308,10 +3302,10 @@ function updateAccountUI() {
   const signedIn = hasActiveAuthSession();
   const guest = guestAccess && !signedIn;
   $('#accountLabel').textContent = signedIn ? 'Account' : guest ? 'Guest' : 'Sign in';
-  $('#accountTitle').textContent = signedIn ? 'Signed In' : guest ? 'Guest Preview' : accountMode === 'signup' ? 'Create Account' : 'Sign In';
+  $('#accountTitle').textContent = signedIn ? 'Account' : guest ? 'Guest' : accountMode === 'signup' ? 'Create account' : 'Sign in';
   $('#accountInfo').textContent = signedIn
-    ? `Signed in as ${authSession.user?.email || 'your account'}. Decks sync privately via Supabase RLS.`
-    : 'You are in Guest Preview. Decks stay saved in this browser. Configure Supabase to sync across devices.';
+    ? `${authSession.user?.email || 'Signed in'} · Cloud sync on`
+    : 'Guest mode — decks save on this device.';
   $('#accountEmail').hidden = signedIn;
   $('#accountPassword').hidden = signedIn;
   $('#accountForm label[for="accountEmail"]').hidden = signedIn;
@@ -3456,6 +3450,9 @@ function navigate(page) {
   const id = String(page || 'home').split('/')[0] || 'home';
   $$('.page').forEach((p) => p.classList.toggle('active', p.id === id));
   $$('[data-nav]').forEach((a) => a.classList.toggle('selected', a.dataset.nav === id));
+  try {
+    if (location.hash !== '#' + id) window.history.replaceState(null, '', '#' + id);
+  } catch {}
   if (id === 'home') renderHome();
   if (id === 'subjects') renderLibrary();
   if (id === 'decks') renderDecks();

@@ -3,136 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="LearnIT: Study library, flashcards, and practice exams for health-science students.">
-  <meta name="theme-color" content="#0f766e">
-  <title>LearnIT — Study Library</title>
+  <meta name="description" content="LearnIT — Minimalist study library, flashcards, and practice exams.">
+  <meta name="theme-color" content="#0d9488">
+  <title>LearnIT</title>
   <link rel="icon" type="image/svg+xml" href="/learnit-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=premed-v2.3">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=studio-v3.0">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to main content</a>
+  <a class="skip" href="#main">Skip to content</a>
 
   <!-- ==================== LOGIN GATE ==================== -->
   <section id="loginGate" class="login-gate" aria-labelledby="loginTitle">
-    <div class="login-card">
-      <aside class="login-aside">
-        <a class="login-brand" href="#">
-          <img src="/learnit-logo.svg" alt="">
-          <span>LearnIT<small>STUDY LIBRARY</small></span>
-        </a>
-        <div class="login-note">
-          <p class="eyebrow">STUDY WORKSPACE</p>
-          <h2>Understand more, cram less.</h2>
-          <p>Bring your lecture notes, test your recall, and look up trusted textbooks in one quiet workspace.</p>
-          <ul class="login-pillars">
-            <li>
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-              <span>Reviewers, spaced flashcards &amp; Anki export</span>
-            </li>
-            <li>
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              <span>Private notes with automatic ID masking</span>
-            </li>
-            <li>
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg>
-              <span>Verified medical textbooks &amp; journal search</span>
-            </li>
-          </ul>
-        </div>
-        <div class="login-aside-foot">
-          <span>COURSE TRACKS</span>
-          <p>Pre-Med · Biology · MLS · Nursing · Psychology · Pharmacy</p>
-        </div>
-      </aside>
+    <div class="login-shell">
+      <a class="login-logo" href="#">
+        <img src="/learnit-logo.svg" alt="">
+        <span>LearnIT</span>
+      </a>
 
-      <div class="login-form-panel">
-        <p class="eyebrow">WELCOME BACK</p>
-        <h1 id="loginTitle">Sign in to LearnIT</h1>
-        <p id="loginIntro" class="login-intro">Sync your decks across devices, or try the library as a guest.</p>
+      <div class="login-card">
+        <h1 id="loginTitle">Sign in</h1>
+        <p id="loginIntro" class="login-intro">Sync decks across devices or continue as guest.</p>
 
         <label id="loginLegalConsent" class="legal-consent">
           <input id="loginTerms" form="loginForm" type="checkbox" required>
-          <span>I agree to the <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>, and understand LearnIT is for <strong>study only</strong>.</span>
+          <span>I agree to the <a href="/terms.html">Terms</a> &amp; <a href="/privacy.html">Privacy Policy</a> (study use only).</span>
         </label>
 
-        <div id="loginTurnstile" class="turnstile-box" aria-label="Cloudflare security check"></div>
+        <div id="loginTurnstile" class="turnstile-box" aria-label="Security check"></div>
         <p id="turnstileStatus" class="hint turnstile-status" role="status" aria-live="polite"></p>
 
-        <div class="auth-social-group" aria-label="Sign in with a social account">
+        <div class="auth-social-group" aria-label="Social sign in">
           <button class="social-button" type="button" data-oauth-provider="google">
-            <span class="google-mark" aria-hidden="true">G</span><span>Continue with Google</span>
+            <span class="google-mark" aria-hidden="true">G</span><span>Google</span>
           </button>
           <button class="social-button" type="button" data-oauth-provider="facebook">
-            <span class="facebook-mark" aria-hidden="true">f</span><span>Continue with Facebook</span>
+            <span class="facebook-mark" aria-hidden="true">f</span><span>Facebook</span>
           </button>
         </div>
 
         <form id="loginForm">
-          <div class="auth-divider"><span>OR USE EMAIL</span></div>
+          <div class="auth-divider"><span>OR</span></div>
           <label for="loginEmail">Email</label>
-          <input class="account-input" id="loginEmail" type="email" autocomplete="email" placeholder="student@university.edu" required>
+          <input class="account-input" id="loginEmail" type="email" autocomplete="email" placeholder="you@school.edu" required>
           <label for="loginPassword">Password</label>
-          <input class="account-input" id="loginPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+          <input class="account-input" id="loginPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8+ characters" required>
           <button class="primary full" id="loginSubmit" type="submit" disabled>Sign in</button>
-          <button class="text-button" id="loginToggle" type="button" disabled>New to LearnIT? Create account</button>
-          <button class="primary full" id="loginContinue" type="button" hidden>Continue to LearnIT</button>
           <button class="secondary full" id="loginGuest" type="button">Continue as Guest</button>
-          <p class="login-legal-links">
-            <a href="/terms.html">Terms</a>
-            <a href="/privacy.html">Privacy</a>
-          </p>
-          <p id="loginStatus" class="hint" data-setup="true" role="status" aria-live="polite">Checking account status…</p>
+          <button class="primary full" id="loginContinue" type="button" hidden>Continue</button>
+          <button class="text-button center-btn" id="loginToggle" type="button" disabled>Create account</button>
+          <p id="loginStatus" class="hint center-text" data-setup="true" role="status" aria-live="polite"></p>
         </form>
       </div>
     </div>
   </section>
 
-  <!-- ==================== SAFETY RIBBON ==================== -->
-  <div class="study-notice" role="note">
-    <span class="notice-badge">
-      <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-      Study Only
-    </span>
-    <span>Educational use only · Not medical advice</span>
-    <button type="button" class="notice-link" id="openGuardrailsInfo">Safety info</button>
-  </div>
-
-  <!-- ==================== STICKY APP HEADER ==================== -->
+  <!-- ==================== STICKY HEADER ==================== -->
   <header class="top">
-    <a class="brand" href="#home">
-      <span class="brandmark"><img src="/learnit-logo.svg" alt=""></span>
-      <span>LearnIT<small>STUDY LIBRARY</small></span>
-    </a>
+    <div class="top-left">
+      <a class="brand" href="#home">
+        <span class="brandmark"><img src="/learnit-logo.svg" alt=""></span>
+        <span>LearnIT</span>
+      </a>
 
-    <nav id="mainNav" aria-label="Main navigation">
-      <div class="mobile-nav-head">
-        <b>LearnIT</b>
-        <button type="button" class="mobile-nav-close" id="mobileNavClose" aria-label="Close navigation menu">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
-      </div>
-      <a href="#home" data-nav="home">Home</a>
-      <a href="#subjects" data-nav="subjects">Library</a>
-      <a href="#upload" data-nav="upload">Study Studio</a>
-      <a href="#chat" data-nav="chat">Ask Lumi</a>
-      <a href="#decks" data-nav="decks">My Decks</a>
-      <a href="#history" data-nav="history">History</a>
-    </nav>
+      <nav id="mainNav" aria-label="Main navigation">
+        <div class="mobile-nav-head">
+          <b>LearnIT</b>
+          <button type="button" class="mobile-nav-close" id="mobileNavClose" aria-label="Close menu">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <a href="#home" data-nav="home">Home</a>
+        <a href="#subjects" data-nav="subjects">Library</a>
+        <a href="#upload" data-nav="upload">Studio</a>
+        <a href="#chat" data-nav="chat">Lumi</a>
+        <a href="#decks" data-nav="decks">Decks</a>
+        <a href="#history" data-nav="history">History</a>
+      </nav>
+    </div>
 
     <div class="top-utilities">
-      <button type="button" class="util-btn" id="cmdSearchBtn" title="Quick find (Ctrl+K)" aria-label="Open quick search">
+      <button type="button" class="util-btn" id="cmdSearchBtn" title="Quick find (Ctrl+K)" aria-label="Quick search">
         <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <span class="util-label">Find</span><kbd>Ctrl K</kbd>
+        <kbd>Ctrl K</kbd>
       </button>
-      <button type="button" class="util-btn" id="labDrawerBtn" title="Normal Lab Values" aria-label="Open lab reference values">
+      <button type="button" class="util-btn" id="labDrawerBtn" title="Lab Values" aria-label="Lab reference values">
         <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
         <span class="util-label">Labs</span>
       </button>
-      <div class="pomo-pill" id="pomoPill" title="Focus timer — click to start or pause">
-        <button type="button" class="pomo-toggle" id="pomoToggle" aria-label="Start or pause study timer">
+      <div class="pomo-pill" id="pomoPill" title="Focus timer">
+        <button type="button" class="pomo-toggle" id="pomoToggle" aria-label="Start or pause timer">
           <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M10 2h4"/></svg>
           <span id="pomoTime">25:00</span>
         </button>
@@ -140,80 +102,47 @@
           <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
       </div>
-      <button type="button" class="icon-btn" id="themeCycleBtn" title="Switch color scheme" aria-label="Switch color scheme">
+      <button type="button" class="icon-btn" id="themeCycleBtn" title="Switch theme" aria-label="Switch theme">
         <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
       </button>
-      <button type="button" class="icon-btn" id="accountBtn" aria-label="Open account">
+      <button type="button" class="icon-btn" id="accountBtn" aria-label="Account" title="Account">
         <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span id="accountLabel" class="util-label">Account</span>
+        <span id="accountLabel" class="sr-only">Account</span>
       </button>
-      <button type="button" class="icon-btn" id="settingsBtn" aria-label="Open settings" title="Tracks &amp; appearance">
+      <button type="button" class="icon-btn" id="settingsBtn" aria-label="Settings" title="Tracks &amp; theme">
         <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
-      <button type="button" class="icon-btn mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mainNav">
+      <button type="button" class="icon-btn mobile-menu-toggle" id="mobileMenuToggle" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">
         <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
       </button>
     </div>
   </header>
-  <button type="button" class="mobile-nav-backdrop" id="mobileNavBackdrop" aria-label="Close navigation menu" hidden></button>
+  <button type="button" class="mobile-nav-backdrop" id="mobileNavBackdrop" aria-label="Close menu" hidden></button>
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main id="main">
     <!-- ========== PAGE 1: HOME ========== -->
     <section id="home" class="page active">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">STUDY LIBRARY</p>
-          <h1>What are you studying today?</h1>
-          <p class="lede">Search trusted medical references or turn your lecture notes into flashcards and practice exams.</p>
-          <div class="hero-cta-row">
+      <div class="home-top">
+        <div class="home-title-row">
+          <h1>What are you studying?</h1>
+          <div class="home-actions">
             <a class="primary" href="#upload">
-              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
               Upload Notes
             </a>
-            <button type="button" class="secondary" id="homeLoadSampleBtn">Try Sample Deck</button>
-            <a class="ghost-btn" href="#chat">Ask Lumi →</a>
+            <button type="button" class="secondary" id="homeLoadSampleBtn">Sample Deck</button>
           </div>
         </div>
 
-        <aside class="dashboard-card" aria-label="Your study overview">
-          <div class="dash-head">
-            <span class="eyebrow">YOUR DESK</span>
-            <span class="track-pill" id="dashTrackBadge">All Tracks</span>
-          </div>
-          <div class="dash-metrics">
-            <div class="metric">
-              <strong id="statDecks">0</strong>
-              <span>Decks</span>
-            </div>
-            <div class="metric">
-              <strong id="statDue">0</strong>
-              <span>Due</span>
-            </div>
-            <div class="metric">
-              <strong id="statMastered">0%</strong>
-              <span>Mastery</span>
-            </div>
-            <div class="metric">
-              <strong id="statStreak">1d</strong>
-              <span>Streak</span>
-            </div>
-          </div>
-          <div class="dash-foot">
-            <span id="dashAiStatus" class="status-dot">Lumi ready</span>
-            <button type="button" class="text-button" id="dashChangeTracks">Change tracks</button>
-          </div>
-        </aside>
-      </div>
-
-      <!-- Unified All-in-One Search -->
-      <form id="searchForm" class="search-wrap">
-        <div class="search-head-row">
-          <label for="searchInput">Search all sources at once</label>
-          <div class="search-course-wrap">
+        <!-- Unified Spotlight Search -->
+        <form id="searchForm" class="search-wrap">
+          <div class="search">
+            <svg class="ico search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="searchInput" type="search" placeholder="Search a topic, lab test, disease, or drug…">
             <label class="sr-only" for="searchCourseSelect">Course filter</label>
-            <select id="searchCourseSelect" class="field-select compact" title="Scope search to a specific course">
-              <option value="">My selected tracks</option>
+            <select id="searchCourseSelect" class="search-course-inline" title="Course filter">
+              <option value="">My tracks</option>
               <option value="ALL">All courses</option>
               <option value="MLS">MLS / MedTech</option>
               <option value="Pre-Med Core">Pre-Med Core</option>
@@ -222,90 +151,75 @@
               <option value="Psychology">Psychology</option>
               <option value="Pharmacy">Pharmacy</option>
             </select>
+            <button type="submit" class="primary search-submit-btn">Search</button>
           </div>
-        </div>
-        <div class="search">
-          <svg class="ico search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="searchInput" type="search" placeholder="Search any topic, lab test, disease, or drug (e.g. gram stain, prothrombin time, metformin)…">
-          <button type="submit" class="primary">Search</button>
-        </div>
-        <div class="quick-topics" aria-label="Quick searches">
-          <span>Try:</span>
-          <button type="button" class="quick-pill" data-quick-search="complete blood count" data-quick-course="MLS">CBC (MedTech)</button>
-          <button type="button" class="quick-pill" data-quick-search="gram stain" data-quick-course="MLS">Gram Stain</button>
-          <button type="button" class="quick-pill" data-quick-search="prothrombin time" data-quick-course="MLS">Prothrombin Time</button>
-          <button type="button" class="quick-pill" data-quick-search="metformin" data-quick-course="Pharmacy">Metformin</button>
-          <button type="button" class="quick-pill" data-quick-search="acid-base balance">Acid-Base</button>
-          <button type="button" class="quick-pill" data-quick-search="action potential">Action Potential</button>
-        </div>
-      </form>
+          <div class="search-subrow">
+            <div class="quick-topics" aria-label="Quick searches">
+              <button type="button" class="quick-pill" data-quick-search="complete blood count" data-quick-course="MLS">CBC</button>
+              <button type="button" class="quick-pill" data-quick-search="gram stain" data-quick-course="MLS">Gram Stain</button>
+              <button type="button" class="quick-pill" data-quick-search="prothrombin time" data-quick-course="MLS">PT / INR</button>
+              <button type="button" class="quick-pill" data-quick-search="metformin" data-quick-course="Pharmacy">Metformin</button>
+              <button type="button" class="quick-pill" data-quick-search="acid-base balance">Acid-Base</button>
+              <button type="button" class="quick-pill" data-quick-search="action potential">Action Potential</button>
+            </div>
+            <div class="desk-strip" aria-label="Study stats">
+              <button type="button" class="track-pill" id="dashChangeTracks" title="Change course tracks"><span id="dashTrackBadge">All Tracks</span></button>
+              <span class="desk-stat"><b id="statDecks">0</b> decks</span>
+              <span class="desk-stat"><b id="statDue">0</b> due</span>
+              <span class="desk-stat"><b id="statMastered">0%</b></span>
+              <span class="desk-stat"><b id="statStreak">1d</b></span>
+            </div>
+          </div>
+        </form>
+      </div>
 
       <!-- Live Federated Search Results -->
       <section id="researchSection" class="research-section" hidden>
         <div class="section-head">
           <div>
-            <p class="eyebrow">UNIFIED LIBRARY SEARCH</p>
             <h2 id="searchResultsTitle">Results</h2>
+            <p id="searchStatus" class="hint" style="margin:2px 0 0;" aria-live="polite"></p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="row-actions">
             <button type="button" class="primary" id="studyFromSearchBtn" hidden>
               <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-              Build Study Deck from Results
+              Build Deck
             </button>
             <button type="button" class="secondary" id="clearSearchBtn">Clear</button>
           </div>
         </div>
-        <p id="searchStatus" class="hint" aria-live="polite"></p>
 
-        <!-- Instant In-App Reference Panels (Overview, LOINC Lab Assays, ICD-10, FDA Drug, PubChem) -->
         <div id="knowledgePanels" class="knowledge-panels" hidden></div>
-
-        <!-- Category & Live Provider Filter Bars -->
-        <div id="resultFilters" class="chips" aria-label="Filter by source category"></div>
-        <div id="providerFilters" class="provider-strip" aria-label="Filter by database"></div>
-
+        <div id="resultFilters" class="chips" aria-label="Category filter"></div>
+        <div id="providerFilters" class="provider-strip" aria-label="Source filter"></div>
         <div id="searchResultList" class="search-result-list"></div>
-        <p class="hint">All summaries, lab specifications, and literature records are fetched live from public open-access repositories. Always verify details with your instructors and course handbook.</p>
       </section>
 
-      <!-- Built-in Guides -->
+      <!-- Study Guides -->
       <div class="section-head">
-        <div>
-          <p class="eyebrow">STUDY GUIDES</p>
-          <h2 id="guidesSectionTitle">High-Yield Guides</h2>
-        </div>
-        <a class="text-link" href="#subjects">Browse all 18 guides →</a>
+        <h2 id="guidesSectionTitle">Guides</h2>
+        <a class="text-link" href="#subjects">All 18 →</a>
       </div>
       <div id="featuredGuides" class="guide-grid"></div>
 
-      <!-- Curriculum Topics -->
+      <!-- Suggested Topics -->
       <div class="section-head">
-        <div>
-          <p class="eyebrow">COURSE TOPICS</p>
-          <h2 id="suggestionTitle">Suggested topics</h2>
-        </div>
-        <a class="text-link" href="#subjects">All curricula →</a>
+        <h2 id="suggestionTitle">Topics</h2>
+        <a class="text-link" href="#subjects">Curricula →</a>
       </div>
       <div id="topicResults" class="topic-grid"></div>
-
-      <div class="disclaimer">
-        For educational use only. Not a substitute for instructors, clinical supervision, or medical advice.
-      </div>
     </section>
 
     <!-- ========== PAGE 2: LIBRARY ========== -->
     <section id="subjects" class="page">
-      <div class="page-heading">
-        <p class="eyebrow">LIBRARY</p>
-        <h1>Guides, Curricula &amp; Textbooks</h1>
-        <p>Browse study guides, course outlines, free peer-reviewed textbooks, and your saved reading list.</p>
-      </div>
-
-      <div class="library-tabs" role="tablist" aria-label="Library sections">
-        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-lib-tab="guides">Study Guides (18)</button>
-        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lib-tab="curricula">Curricula (6)</button>
-        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lib-tab="textbooks">Open Textbooks</button>
-        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lib-tab="bookmarks">Reading List (<span id="bookmarkCount">0</span>)</button>
+      <div class="page-head-row">
+        <h1>Library</h1>
+        <div class="library-tabs" role="tablist" aria-label="Library sections">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-lib-tab="guides">Guides (18)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lib-tab="curricula">Curricula</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lib-tab="textbooks">Textbooks</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lib-tab="bookmarks">Saved (<span id="bookmarkCount">0</span>)</button>
+        </div>
       </div>
 
       <div id="subjectFilters" class="chips"></div>
@@ -314,25 +228,21 @@
 
     <!-- ========== PAGE 3: STUDY STUDIO ========== -->
     <section id="upload" class="page">
-      <div class="page-heading studio-heading">
-        <div>
-          <p class="eyebrow">STUDY STUDIO</p>
-          <h1>Build a study bundle</h1>
-          <p>Upload slides or paste notes to create a structured reviewer, spaced flashcards, and a practice exam.</p>
-        </div>
-        <button type="button" class="secondary" id="studioSampleBtn">Load Sample Deck</button>
+      <div class="page-head-row">
+        <h1>Studio</h1>
+        <button type="button" class="secondary" id="studioSampleBtn">Sample Deck</button>
       </div>
 
-      <div class="upload-layout" id="studioComposer">
+      <div class="studio-composer" id="studioComposer">
         <div class="panel">
           <div class="input-mode-tabs" role="tablist" aria-label="Input mode">
             <button type="button" class="seg-btn active" data-input-mode="file">
               <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-              Upload File
+              Upload
             </button>
             <button type="button" class="seg-btn" data-input-mode="paste">
               <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-              Paste Notes
+              Paste
             </button>
           </div>
 
@@ -341,20 +251,19 @@
               <span class="upload-icon" aria-hidden="true">
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
               </span>
-              <b>Drop your lecture file here, or browse</b>
-              <span>PDF, DOCX, PPTX, TXT, or MD up to 50 MB</span>
+              <b>Drop a file or browse</b>
+              <span>PDF, DOCX, PPTX, TXT, MD · up to 50 MB</span>
               <input id="fileInput" type="file" accept=".pdf,.docx,.pptx,.txt,.md,application/pdf,text/plain">
             </label>
           </div>
 
           <div id="pasteInputPane" hidden>
             <label for="pasteTitleInput">Title</label>
-            <input class="field-input" id="pasteTitleInput" type="text" maxlength="80" placeholder="e.g. Renal Physiology — Nephron Transport">
-            <label for="pasteNotesInput">Lecture notes</label>
-            <textarea class="field-textarea" id="pasteNotesInput" rows="7" placeholder="Paste your lecture notes or textbook excerpt here…"></textarea>
+            <input class="field-input" id="pasteTitleInput" type="text" maxlength="80" placeholder="e.g. Renal Physiology">
+            <label for="pasteNotesInput">Notes</label>
+            <textarea class="field-textarea" id="pasteNotesInput" rows="7" placeholder="Paste lecture notes or textbook text…"></textarea>
             <div class="paste-actions">
               <button type="button" class="primary" id="usePastedNotesBtn">Prepare Notes</button>
-              <span class="hint">Personal identifiers are masked automatically.</span>
             </div>
           </div>
 
@@ -369,7 +278,7 @@
               </div>
 
               <div class="config-field full-span" id="pageRangeWrap" hidden>
-                <label id="pageRangeLabel" for="pageRangeStart">Page Range (optional — great for long files)</label>
+                <label id="pageRangeLabel" for="pageRangeStart">Page Range</label>
                 <div class="page-range-row">
                   <div class="page-range-inputs">
                     <span>From</span>
@@ -383,19 +292,19 @@
               </div>
 
               <div class="config-field full-span">
-                <label>Difficulty Level</label>
+                <label>Level</label>
                 <div class="exam-style-group" role="radiogroup" aria-label="Difficulty level">
                   <label class="style-radio">
                     <input type="radio" name="examStyle" value="undergrad" checked>
-                    <span><b>Coursework</b><small>Midterms &amp; Finals</small></span>
+                    <span><b>Coursework</b><small>Exams &amp; Quizzes</small></span>
                   </label>
                   <label class="style-radio">
                     <input type="radio" name="examStyle" value="board">
-                    <span><b>Board Exam</b><small>MTLE · PNLE · PhLE · BLEPP</small></span>
+                    <span><b>Board Exam</b><small>MTLE · PNLE · PhLE</small></span>
                   </label>
                   <label class="style-radio">
                     <input type="radio" name="examStyle" value="entrance">
-                    <span><b>Entrance Exam</b><small>NMAT &amp; MCAT Style</small></span>
+                    <span><b>Entrance</b><small>NMAT &amp; MCAT</small></span>
                   </label>
                 </div>
               </div>
@@ -411,12 +320,12 @@
               </div>
 
               <div class="config-field full-span">
-                <label>Focus Areas</label>
+                <label>Focus</label>
                 <div class="emphasis-chips">
                   <label class="check-chip"><input type="checkbox" name="emphasis" value="Mechanisms & Pathways" checked><span>Mechanisms</span></label>
-                  <label class="check-chip"><input type="checkbox" name="emphasis" value="Clinical & Lab Correlations" checked><span>Clinical &amp; Lab Links</span></label>
-                  <label class="check-chip"><input type="checkbox" name="emphasis" value="Calculations & Reference Values"><span>Calculations &amp; Values</span></label>
-                  <label class="check-chip"><input type="checkbox" name="emphasis" value="Comparisons & Exam Traps"><span>Comparisons &amp; Traps</span></label>
+                  <label class="check-chip"><input type="checkbox" name="emphasis" value="Clinical & Lab Correlations" checked><span>Clinical &amp; Lab</span></label>
+                  <label class="check-chip"><input type="checkbox" name="emphasis" value="Calculations & Reference Values"><span>Calculations</span></label>
+                  <label class="check-chip"><input type="checkbox" name="emphasis" value="Comparisons & Exam Traps"><span>Traps</span></label>
                 </div>
               </div>
             </div>
@@ -429,33 +338,18 @@
 
           <div id="bundlePipeline" class="pipeline-box" hidden aria-live="polite">
             <div class="pipeline-head">
-              <b>Building your study bundle</b>
+              <b>Building bundle</b>
               <span id="pipelineEta">Working…</span>
             </div>
             <ol class="pipeline-steps" id="pipelineSteps">
-              <li data-stage="scan"><span class="step-dot"></span><div><b>Privacy &amp; Safety Check</b><small>Masking identifiers and checking scope</small></div></li>
-              <li data-stage="distill"><span class="step-dot"></span><div><b>Reading Sections</b><small>Organizing key concepts, values &amp; notes</small></div></li>
-              <li data-stage="core"><span class="step-dot"></span><div><b>Writing Reviewer &amp; Pearls</b><small>Detailed guide, plain walkthrough &amp; exam traps</small></div></li>
-              <li data-stage="flashcards"><span class="step-dot"></span><div><b>Creating Flashcards</b><small>Active-recall prompts with hints</small></div></li>
-              <li data-stage="quiz"><span class="step-dot"></span><div><b>Building Practice Exam</b><small>Multiple-choice questions with rationales</small></div></li>
+              <li data-stage="scan"><span class="step-dot"></span><b>Check notes</b></li>
+              <li data-stage="distill"><span class="step-dot"></span><b>Read sections</b></li>
+              <li data-stage="core"><span class="step-dot"></span><b>Write reviewer &amp; pearls</b></li>
+              <li data-stage="flashcards"><span class="step-dot"></span><b>Build flashcards</b></li>
+              <li data-stage="quiz"><span class="step-dot"></span><b>Build practice exam</b></li>
             </ol>
           </div>
         </div>
-
-        <aside class="panel muted-panel studio-sidebar">
-          <div class="sidebar-block">
-            <span class="round-icon" aria-hidden="true">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-            </span>
-            <h3>Privacy &amp; Safety</h3>
-            <ul class="guardrail-list">
-              <li><b>Automatic ID Masking:</b> Names, emails, phone numbers, MRNs, and DOBs are scrubbed before processing.</li>
-              <li><b>Source Grounded:</b> Flags outside citations not found in your notes.</li>
-              <li><b>Private Decks:</b> Signed-in decks sync privately; guest decks stay on this device.</li>
-            </ul>
-            <a class="text-link" href="/privacy.html">Privacy Policy →</a>
-          </div>
-        </aside>
       </div>
 
       <!-- ==================== TABBED STUDY WORKSPACE ==================== -->
@@ -470,33 +364,33 @@
             <div class="download-menu-wrap" id="downloadMenuWrap">
               <button type="button" class="primary" id="downloadMenuBtn" aria-expanded="false" aria-haspopup="menu">
                 <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                Download Bundle
+                Download
                 <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
               <div class="download-dropdown" id="downloadDropdown" role="menu" hidden>
                 <button type="button" class="dl-item" role="menuitem" data-download-format="zip">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-                  <span><b>Complete Bundle (.zip)</b><small>Offline HTML, Reviewer, Exam &amp; Key, Anki + JSON</small></span>
+                  <span><b>Complete Bundle (.zip)</b><small>HTML, Markdown, Anki, Exam &amp; JSON</small></span>
                 </button>
                 <button type="button" class="dl-item" role="menuitem" data-download-format="html">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                  <span><b>Offline Study Pack (.html)</b><small>Interactive single file — opens offline anywhere</small></span>
+                  <span><b>Offline Pack (.html)</b><small>Interactive single file</small></span>
                 </button>
                 <button type="button" class="dl-item" role="menuitem" data-download-format="pdf">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-                  <span><b>Print / Save Full PDF</b><small>Complete printable pearls, reviewer, cards &amp; exam</small></span>
+                  <span><b>Print / Save PDF</b><small>Full pearls, reviewer, cards &amp; exam</small></span>
                 </button>
                 <button type="button" class="dl-item" role="menuitem" data-download-format="md">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                  <span><b>Full Notes &amp; Exam (.md)</b><small>Clean Markdown for Notion, Obsidian, or Docs</small></span>
+                  <span><b>Markdown (.md)</b><small>Notion, Obsidian, or Docs</small></span>
                 </button>
                 <button type="button" class="dl-item" role="menuitem" data-download-format="anki">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                  <span><b>Anki Flashcards (.tsv)</b><small>Tab-separated deck with hints &amp; tags</small></span>
+                  <span><b>Anki Deck (.tsv)</b><small>Flashcards with hints &amp; tags</small></span>
                 </button>
                 <button type="button" class="dl-item" role="menuitem" data-download-format="json">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>
-                  <span><b>Shareable Backup (.json)</b><small>Re-import into LearnIT on any device</small></span>
+                  <span><b>Backup (.json)</b><small>Import into LearnIT anywhere</small></span>
                 </button>
               </div>
             </div>
@@ -507,10 +401,10 @@
         <nav class="studio-tabs" role="tablist" aria-label="Study bundle sections">
           <button type="button" class="studio-tab active" role="tab" data-studio-tab="overview">High-Yield</button>
           <button type="button" class="studio-tab" role="tab" data-studio-tab="reviewer">Reviewer</button>
-          <button type="button" class="studio-tab" role="tab" data-studio-tab="plain">Plain Language</button>
-          <button type="button" class="studio-tab" role="tab" data-studio-tab="cards">Flashcards <span class="tab-pill" id="tabCardCount">0</span></button>
-          <button type="button" class="studio-tab" role="tab" data-studio-tab="quiz">Exam Quiz <span class="tab-pill" id="tabQuizCount">0</span></button>
-          <button type="button" class="studio-tab" role="tab" data-studio-tab="gaps">Topic Gaps</button>
+          <button type="button" class="studio-tab" role="tab" data-studio-tab="plain">Simple</button>
+          <button type="button" class="studio-tab" role="tab" data-studio-tab="cards">Cards <span class="tab-pill" id="tabCardCount">0</span></button>
+          <button type="button" class="studio-tab" role="tab" data-studio-tab="quiz">Exam <span class="tab-pill" id="tabQuizCount">0</span></button>
+          <button type="button" class="studio-tab" role="tab" data-studio-tab="gaps">Gaps</button>
           <button type="button" class="studio-tab" role="tab" data-studio-tab="source">Source</button>
         </nav>
 
@@ -526,40 +420,30 @@
 
     <!-- ========== PAGE 4: ASK LUMI ========== -->
     <section id="chat" class="page">
-      <div class="page-heading lumi-chat-heading">
-        <div>
-          <p class="eyebrow">STUDY TUTOR</p>
-          <h1>Ask Lumi</h1>
-          <p>Work through tough concepts, compare mechanisms, or attach a deck to practice together.</p>
-        </div>
-        <a class="secondary" href="#upload">Upload lecture notes →</a>
-      </div>
-
       <section class="lumi-chat-panel" aria-label="Chat with Lumi">
         <header class="lumi-chat-topbar">
           <div class="lumi-chat-identity">
             <span class="lumi-chat-brandmark"><img src="/lumi-face.svg" alt=""></span>
             <div>
               <b>Lumi</b>
-              <small id="lumiChatFieldContext">Course focus</small>
+              <small id="lumiChatFieldContext">All tracks</small>
             </div>
           </div>
           <div class="lumi-topbar-controls">
             <label class="context-attach-label">
               <span class="sr-only">Attach study context</span>
               <select id="lumiContextSelect" title="Attach a deck or guide">
-                <option value="">No attached material</option>
+                <option value="">Attach notes…</option>
               </select>
             </label>
             <button class="text-button" id="clearLumiChat" type="button">Clear</button>
           </div>
         </header>
 
-        <div class="lumi-mode-bar" role="radiogroup" aria-label="Tutoring style">
-          <span class="mode-bar-label">Mode:</span>
+        <div class="lumi-mode-bar" role="radiogroup" aria-label="Mode">
           <button type="button" class="mode-chip active" data-lumi-mode="tutor">Tutor</button>
           <button type="button" class="mode-chip" data-lumi-mode="socratic">Socratic</button>
-          <button type="button" class="mode-chip" data-lumi-mode="case">Case Practice</button>
+          <button type="button" class="mode-chip" data-lumi-mode="case">Case</button>
           <button type="button" class="mode-chip" data-lumi-mode="compare">Compare</button>
           <button type="button" class="mode-chip" data-lumi-mode="highyield">High-Yield</button>
         </div>
@@ -567,49 +451,46 @@
         <div id="lumiChatMessages" class="lumi-chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
 
         <div class="lumi-chat-prompts" aria-label="Starter prompts">
-          <span>Try:</span>
-          <button type="button" data-lumi-prompt="Explain the Henderson-Hasselbalch equation and how Winter's formula detects a mixed acid-base disorder.">Acid-Base &amp; Winter’s</button>
-          <button type="button" data-lumi-prompt="Compare competitive, noncompetitive, and uncompetitive enzyme inhibition on a Lineweaver-Burk plot.">Enzyme Inhibition</button>
-          <button type="button" data-lumi-prompt="Give me a fictional study vignette comparing iron-deficiency anemia vs thalassemia trait CBC indices. Wait for my answer first.">Practice Vignette</button>
-          <button type="button" data-lumi-prompt="Contrast first-order vs zero-order pharmacokinetics and explain why loading dose depends on Vd.">ADME &amp; Loading Dose</button>
+          <button type="button" data-lumi-prompt="Explain the Henderson-Hasselbalch equation and how Winter's formula detects a mixed acid-base disorder.">Acid-Base</button>
+          <button type="button" data-lumi-prompt="Compare competitive, noncompetitive, and uncompetitive enzyme inhibition on a Lineweaver-Burk plot.">Enzyme Kinetics</button>
+          <button type="button" data-lumi-prompt="Give me a fictional study vignette comparing iron-deficiency anemia vs thalassemia trait CBC indices. Wait for my answer first.">Anemia Vignette</button>
+          <button type="button" data-lumi-prompt="Contrast first-order vs zero-order pharmacokinetics and explain why loading dose depends on Vd.">ADME</button>
         </div>
 
         <form id="lumiChatForm" class="lumi-chat-composer">
           <label class="sr-only" for="lumiChatInput">Message Lumi</label>
-          <textarea id="lumiChatInput" maxlength="3000" rows="2" placeholder="Ask about a mechanism, lab pattern, drug class, or reaction…"></textarea>
+          <textarea id="lumiChatInput" maxlength="3000" rows="2" placeholder="Ask about a mechanism, lab test, drug, or pathway…"></textarea>
           <button class="primary" id="lumiChatSend" type="submit">Send</button>
         </form>
         <p id="lumiChatStatus" class="lumi-chat-status" role="status" aria-live="polite"></p>
-        <p class="lumi-chat-note">For coursework study only, not medical advice. Avoid sharing patient or personal details.</p>
       </section>
     </section>
 
     <!-- ========== PAGE 5: MY DECKS ========== -->
     <section id="decks" class="page">
-      <div class="page-heading deck-page-heading">
-        <p class="eyebrow">DECK LIBRARY</p>
-        <h1>My Decks</h1>
-        <p>Review due flashcards, track progress, or export decks to Anki.</p>
+      <div class="page-head-row">
+        <h1>Decks</h1>
+        <div class="deck-toolbar-right">
+          <span id="deckCount" class="deck-count"></span>
+          <label class="secondary" style="cursor:pointer;">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            Import
+            <input type="file" id="importDeckInput" accept=".json,application/json" hidden>
+          </label>
+          <a class="primary deck-add-link" href="#upload">+ New</a>
+        </div>
       </div>
-      <p id="deckLibraryStatus" class="status" role="status" aria-live="polite"></p>
+
+      <p id="deckLibraryStatus" class="status compact-status" role="status" aria-live="polite"></p>
 
       <div class="deck-library-toolbar">
         <div class="deck-search-controls">
           <input type="search" id="deckSearchInput" class="field-input compact" placeholder="Filter decks…">
           <select id="deckSortSelect" class="field-select compact" aria-label="Sort decks">
-            <option value="recent">Most recent</option>
+            <option value="recent">Recent</option>
             <option value="due">Most due</option>
             <option value="mastery-asc">Lowest mastery</option>
           </select>
-        </div>
-        <div class="deck-toolbar-right">
-          <span id="deckCount" class="deck-count"></span>
-          <label class="secondary" style="cursor:pointer;">
-            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-            Import (.json)
-            <input type="file" id="importDeckInput" accept=".json,application/json" hidden>
-          </label>
-          <a class="primary deck-add-link" href="#upload">+ New Bundle</a>
         </div>
       </div>
 
@@ -618,20 +499,11 @@
 
     <!-- ========== PAGE 6: HISTORY ========== -->
     <section id="history" class="page">
-      <div class="page-heading">
-        <p class="eyebrow">RECENT</p>
-        <h1>Study History</h1>
-        <p>Jump back into recently opened guides.</p>
-      </div>
-      <div class="section-head">
-        <h2>Recent Guides</h2>
-        <button class="text-button" id="clearHistory" type="button">Clear history</button>
+      <div class="page-head-row">
+        <h1>History</h1>
+        <button class="text-button" id="clearHistory" type="button">Clear</button>
       </div>
       <div id="historyList" class="history-list"></div>
-      <div class="history-deck-cta">
-        <p>Your saved study bundles live in My Decks.</p>
-        <a class="secondary" href="#decks">Open My Decks →</a>
-      </div>
     </section>
 
     <!-- ========== PAGE 7: STUDY GUIDE READER ========== -->
@@ -642,27 +514,23 @@
 
     <!-- ========== PAGE 8: STANDALONE QUIZ / FLASHCARDS ========== -->
     <section id="tools" class="page">
-      <button class="back-link" id="backStudy" type="button">← Back to guide</button>
+      <button class="back-link" id="backStudy" type="button">← Back</button>
       <div id="toolContent"></div>
     </section>
   </main>
 
   <!-- ==================== LAB VALUES DRAWER ==================== -->
-  <aside id="labDrawer" class="lab-drawer" aria-label="Normal Laboratory Reference Values" hidden>
+  <aside id="labDrawer" class="lab-drawer" aria-label="Lab Reference Values" hidden>
     <div class="lab-drawer-backdrop" id="labDrawerBackdrop"></div>
     <div class="lab-drawer-panel">
       <header class="lab-drawer-head">
-        <div>
-          <p class="eyebrow">REFERENCE SHEET</p>
-          <h2>Normal Adult Lab Values</h2>
-        </div>
-        <button type="button" class="close-btn" id="closeLabDrawer" aria-label="Close lab values">
+        <h2>Lab Values</h2>
+        <button type="button" class="close-btn" id="closeLabDrawer" aria-label="Close">
           <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </header>
       <div class="lab-drawer-search">
-        <input type="search" id="labSearchInput" class="field-input" placeholder="Search CBC, pH, PaCO2, K+, ALT, INR…">
-        <p class="hint">Typical adult textbook ranges for coursework study only.</p>
+        <input type="search" id="labSearchInput" class="field-input" placeholder="Filter CBC, pH, K+, ALT, INR…">
       </div>
       <div id="labValuesBody" class="lab-values-body"></div>
     </div>
@@ -672,15 +540,13 @@
   <div id="glossaryPopover" class="glossary-popover" role="tooltip" hidden>
     <div class="glossary-pop-head">
       <strong id="glossaryTermTitle"></strong>
-      <span class="glossary-badge">GLOSSARY</span>
     </div>
     <p id="glossaryTermDef"></p>
   </div>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- In-App Source Summary & Citation Reader -->
   <dialog id="sourceReaderDialog" class="modal reader-modal">
-    <button type="button" class="close-btn modal-close-top" id="closeSourceReader" aria-label="Close reader">
+    <button type="button" class="close-btn modal-close-top" id="closeSourceReader" aria-label="Close">
       <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </button>
     <div id="sourceReaderBody"></div>
@@ -689,74 +555,59 @@
   <dialog id="cmdDialog" class="modal cmd-modal">
     <div class="cmd-head">
       <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--muted);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input type="search" id="cmdInput" placeholder="Jump to a guide, deck, glossary term, or search library…">
-      <button type="button" class="close-btn" id="closeCmdDialog" aria-label="Close quick search">
+      <input type="search" id="cmdInput" placeholder="Search guides, decks, glossary, or sources…">
+      <button type="button" class="close-btn" id="closeCmdDialog" aria-label="Close">
         <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
     <div id="cmdResults" class="cmd-results"></div>
-    <div class="cmd-foot">
-      <span><kbd>Enter</kbd> Open</span>
-      <span><kbd>Esc</kbd> Close</span>
-    </div>
   </dialog>
 
   <dialog id="guardrailsDialog" class="modal">
     <button type="button" class="close-btn modal-close-top" id="closeGuardrailsDialog" aria-label="Close">
       <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </button>
-    <p class="eyebrow">SAFETY &amp; PRIVACY</p>
-    <h2>How LearnIT Protects Your Study Space</h2>
-    <p class="modal-intro">Built-in safeguards keep every upload, search, and tutor session focused on coursework:</p>
+    <h2>Safety &amp; Privacy</h2>
     <div class="guardrail-cards">
-      <div class="g-card"><b>1. Educational-Only Boundary</b><p>Detects personal symptom questions, prescribing requests, and crisis messages—directing users to licensed care or verified helplines.</p></div>
-      <div class="g-card"><b>2. Automatic Privacy Redaction</b><p>Masks emails, phone numbers, labeled patient names, MRNs, IDs, DOBs, and addresses before processing notes.</p></div>
-      <div class="g-card"><b>3. Upload &amp; Prompt Safety</b><p>Checks file signatures, blocks oversized archive bombs, and isolates uploaded documents from system rules.</p></div>
-      <div class="g-card"><b>4. Source Verification</b><p>Flags external citations or links that did not appear in your uploaded material so you can verify them.</p></div>
+      <div class="g-card"><b>Educational Only</b><p>Not for personal diagnosis, dosing, or emergency care.</p></div>
+      <div class="g-card"><b>Auto ID Masking</b><p>Emails, phones, names, MRNs, and DOBs are masked before processing.</p></div>
+      <div class="g-card"><b>Upload Safety</b><p>Verifies file signatures and isolates document text.</p></div>
     </div>
   </dialog>
 
   <dialog id="welcomeDialog" class="modal">
     <form method="dialog" id="welcomeForm">
-      <div class="modal-top">
-        <span class="brandmark"><img src="/learnit-logo.svg" alt=""></span>
-        <p class="eyebrow">SETUP</p>
-      </div>
-      <h2>Choose your course tracks</h2>
-      <p class="modal-intro">Pick one or more to personalize your guides and topics.</p>
+      <h2>Choose your tracks</h2>
       <div id="welcomeFields" class="field-list"></div>
       <label class="check-row explore">
         <input type="checkbox" id="exploring">
-        <span><b>Show all tracks</b><small>Browse topics across every discipline</small></span>
+        <span><b>All tracks</b></span>
       </label>
-      <hr>
       <h3>Theme</h3>
       <div class="theme-options">
         <label><input type="radio" name="theme" value="light" checked><span class="theme-swatch light-swatch"></span>Light</label>
-        <label><input type="radio" name="theme" value="warm"><span class="theme-swatch warm-swatch"></span>Warm</label>
+        <label><input type="radio" name="theme" value="warm"><span class="theme-swatch warm-swatch"></span>Paper</label>
         <label><input type="radio" name="theme" value="black"><span class="theme-swatch dark-swatch"></span>Dark</label>
       </div>
-      <button class="primary full" id="saveWelcome" type="submit">Start Studying</button>
+      <button class="primary full" id="saveWelcome" type="submit">Continue</button>
     </form>
   </dialog>
 
   <dialog id="settingsDialog" class="modal">
     <form method="dialog" id="settingsForm">
-      <button type="button" class="close-btn modal-close-top" id="closeSettings" aria-label="Close settings">
+      <button type="button" class="close-btn modal-close-top" id="closeSettings" aria-label="Close">
         <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
-      <p class="eyebrow">PREFERENCES</p>
       <h2>Settings</h2>
-      <label class="section-label">Course Tracks</label>
       <div id="settingsFields" class="field-list"></div>
       <label class="check-row explore">
         <input type="checkbox" id="settingsExploring">
-        <span><b>Show all tracks</b><small>Browse across all 6 disciplines</small></span>
+        <span><b>All tracks</b></span>
       </label>
       <h3>Theme</h3>
       <div class="theme-options">
         <label><input type="radio" name="settingTheme" value="light"><span class="theme-swatch light-swatch"></span>Light</label>
-        <label><input type="radio" name="settingTheme" value="warm"><span class="theme-swatch warm-swatch"></span>Warm</label>
+        <label><input type="radio" name="settingTheme" value="warm"><span class="theme-swatch warm-swatch"></span>Paper</label>
         <label><input type="radio" name="settingTheme" value="black"><span class="theme-swatch dark-swatch"></span>Dark</label>
       </div>
       <button class="primary full" id="saveSettings" type="submit">Save</button>
@@ -765,27 +616,26 @@
 
   <dialog id="accountDialog" class="modal">
     <form id="accountForm" method="dialog">
-      <button type="button" class="close-btn modal-close-top" id="closeAccount" aria-label="Close account dialog">
+      <button type="button" class="close-btn modal-close-top" id="closeAccount" aria-label="Close">
         <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
-      <p class="eyebrow">ACCOUNT</p>
-      <h2 id="accountTitle">Sign in</h2>
-      <p id="accountInfo" class="modal-intro">Sync your study decks across devices.</p>
-      <div class="auth-social-group account-social" aria-label="Sign in with a social account">
+      <h2 id="accountTitle">Account</h2>
+      <p id="accountInfo" class="modal-intro"></p>
+      <div class="auth-social-group account-social" aria-label="Social sign in">
         <button class="social-button" type="button" data-oauth-provider="google"><span class="google-mark" aria-hidden="true">G</span><span>Google</span></button>
         <button class="social-button" type="button" data-oauth-provider="facebook"><span class="facebook-mark" aria-hidden="true">f</span><span>Facebook</span></button>
       </div>
-      <div class="auth-divider"><span>OR USE EMAIL</span></div>
+      <div class="auth-divider"><span>OR</span></div>
       <label for="accountEmail">Email</label>
       <input class="account-input" id="accountEmail" type="email" autocomplete="email" required>
       <label for="accountPassword">Password</label>
       <input class="account-input" id="accountPassword" type="password" autocomplete="current-password" minlength="8" required>
       <label id="accountLegalConsent" class="legal-consent">
         <input id="accountTerms" type="checkbox" required>
-        <span>I agree to the <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>.</span>
+        <span>I agree to the <a href="/terms.html">Terms</a> &amp; <a href="/privacy.html">Privacy Policy</a>.</span>
       </label>
       <button class="primary full" id="accountSubmit" type="submit">Sign in</button>
-      <button type="button" class="text-button" id="toggleAccountMode">New to LearnIT? Create account</button>
+      <button type="button" class="text-button center-btn" id="toggleAccountMode">Create account</button>
       <p id="accountStatus" class="hint" role="status" aria-live="polite"></p>
       <button type="button" class="secondary full" id="signOutBtn" hidden>Sign out</button>
     </form>
@@ -795,17 +645,17 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <footer>
-    <span><strong>LearnIT</strong> · Study library</span>
-    <span>Educational use only · Not clinical advice</span>
-    <nav class="legal-footer-links" aria-label="Legal links">
+    <span>LearnIT · Educational use only</span>
+    <nav class="legal-footer-links" aria-label="Links">
+      <button type="button" class="footer-link-btn" id="openGuardrailsInfo">Safety</button>
       <a href="/terms.html">Terms</a>
       <a href="/privacy.html">Privacy</a>
     </nav>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="/data/curriculum.js?v=premed-v2.3"></script>
-  <script src="/data/guides.js?v=premed-v2.3"></script>
-  <script src="/app.js?v=premed-v2.3"></script>
+  <script src="/data/curriculum.js?v=studio-v3.0"></script>
+  <script src="/data/guides.js?v=studio-v3.0"></script>
+  <script src="/app.js?v=studio-v3.0"></script>
 </body>
 </html>

@@ -13,8 +13,12 @@ import {
   wrapUntrustedContent
 } from '../lib/guardrails.js';
 import {
+  buildProviderRequest,
+  extractProviderText,
+  isAiConfigured,
   parseJsonSafe,
   repairInvalidJsonEscapes,
+  resolveProviderConfig,
   salvageJsonArrayItems,
   splitStudyText
 } from '../lib/ai-bundle.js';
@@ -171,6 +175,67 @@ test('Large-PDF text cleaner strips repeated headers/footers and fixes hyphen li
   assert.ok(cleaned.includes('Page 1:') && cleaned.includes('Page 4:'), 'Page markers must be preserved');
 });
 
+test('Universal API adapter auto-detects Anthropic, Gemini native/compat, OpenAI GPT-5, OpenRouter, Groq, DeepSeek, and Ollama', () => {
+  const sampleMessages = [
+    { role: 'system', content: 'Be helpful.' },
+    { role: 'user', content: 'Explain ATP.' }
+  ];
+
+  // 1. Anthropic Claude (auto-detected from sk-ant- key without AI_BASE_URL)
+  const claudeCfg = resolveProviderConfig({ AI_API_KEY: 'sk-ant-test123', AI_MODEL: 'claude-sonnet-4-5' });
+  assert.equal(claudeCfg.provider, 'anthropic');
+  assert.equal(claudeCfg.protocol, 'anthropic');
+  const claudeReq = buildProviderRequest({ config: claudeCfg, model: claudeCfg.model, messages: sampleMessages, responseFormat: { type: 'json_object' } });
+  assert.equal(claudeReq.url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(claudeReq.headers['x-api-key'], 'sk-ant-test123');
+  assert.equal(claudeReq.headers['anthropic-version'], '2023-06-01');
+  assert.ok(claudeReq.body.system.includes('Be helpful.'));
+  assert.equal(claudeReq.body.messages[0].role, 'user');
+  assert.equal(extractProviderText('anthropic', { content: [{ type: 'text', text: '{"ok":true}' }] }), '{"ok":true}');
+
+  // 2. Google Gemini native (auto-detected from AIza key without AI_BASE_URL)
+  const gemCfg = resolveProviderConfig({ AI_API_KEY: 'AIzaTestKey123', AI_MODEL: 'gemini-2.5-flash' });
+  assert.equal(gemCfg.provider, 'gemini');
+  assert.equal(gemCfg.protocol, 'gemini');
+  const gemReq = buildProviderRequest({ config: gemCfg, model: gemCfg.model, messages: sampleMessages, responseFormat: { type: 'json_object' } });
+  assert.equal(gemReq.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent');
+  assert.equal(gemReq.headers['x-goog-api-key'], 'AIzaTestKey123');
+  assert.equal(gemReq.body.generationConfig.responseMimeType, 'application/json');
+  assert.equal(
+    extractProviderText('gemini', { candidates: [{ content: { parts: [{ text: 'ATP stores energy.' }] } }] }),
+    'ATP stores energy.'
+  );
+
+  // 3. Google Gemini OpenAI-compat URL stays on OpenAI protocol
+  const gemCompat = resolveProviderConfig({
+    AI_BASE_URL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    AI_API_KEY: 'AIzaTestKey123',
+    AI_MODEL: 'gemini-2.5-flash'
+  });
+  assert.equal(gemCompat.protocol, 'openai');
+
+  // 4. OpenAI GPT-5 reasoning model switches to max_completion_tokens & omits temperature
+  const gpt5Cfg = resolveProviderConfig({ OPENAI_API_KEY: 'sk-proj-test', AI_MODEL: 'gpt-5-mini' });
+  assert.equal(gpt5Cfg.provider, 'openai');
+  const gpt5Req = buildProviderRequest({ config: gpt5Cfg, model: gpt5Cfg.model, messages: sampleMessages, maxTokens: 4000 });
+  assert.equal(gpt5Req.url, 'https://api.openai.com/v1/chat/completions');
+  assert.equal(gpt5Req.body.max_completion_tokens, 4000);
+  assert.equal(gpt5Req.body.max_tokens, undefined);
+  assert.equal(gpt5Req.body.temperature, undefined);
+
+  // 5. OpenRouter adds attribution headers
+  const orCfg = resolveProviderConfig({ AI_API_KEY: 'sk-or-v1-test', AI_MODEL: 'google/gemini-2.5-flash' });
+  assert.equal(orCfg.provider, 'openrouter');
+  const orReq = buildProviderRequest({ config: orCfg, model: orCfg.model, messages: sampleMessages });
+  assert.equal(orReq.url, 'https://openrouter.ai/api/v1/chat/completions');
+  assert.equal(orReq.headers['X-Title'], 'LearnIT');
+
+  // 6. Groq, DeepSeek & keyless Ollama
+  assert.equal(resolveProviderConfig({ AI_API_KEY: 'gsk_test', AI_MODEL: 'llama-3.3-70b-versatile' }).baseUrl, 'https://api.groq.com/openai/v1');
+  assert.equal(resolveProviderConfig({ AI_API_KEY: 'sk-ds', AI_MODEL: 'deepseek-chat' }).baseUrl, 'https://api.deepseek.com/v1');
+  assert.equal(isAiConfigured({ AI_PROVIDER: 'ollama', AI_MODEL: 'llama3.2' }), true);
+});
+
 // ---------------------------------------------------------------------------
 // 2. Integration Tests: Live HTTP Server, Static Isolation, Headers, Endpoints
 // ---------------------------------------------------------------------------
@@ -190,7 +255,8 @@ test('HTTP integration: security headers, static isolation, guardrails endpoints
     assert.ok(homeRes.headers.get('content-security-policy')?.includes("default-src 'self'"));
     const html = await homeRes.text();
     assert.ok(html.includes('LearnIT'));
-    assert.ok(html.includes('STUDY LIBRARY'));
+    assert.ok(html.includes('id="searchInput"'));
+    assert.ok(html.includes('styles.css?v=studio-v3.0'));
 
     // 2. Static isolation: server.js and package.json MUST return 404!
     const leakServer = await fetch(`${base}/server.js`);
