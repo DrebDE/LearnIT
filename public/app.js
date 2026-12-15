@@ -575,11 +575,11 @@ function renderHome(localMatches = null, query = '') {
   }
 
   const prioritizedGuides = [...GUIDES].sort((a, b) => Number(guideMatchesScope(b, chosen)) - Number(guideMatchesScope(a, chosen)));
-  $('#guidesSectionTitle').textContent = chosen.length ? `Guides for ${chosen.join(', ')}` : 'High-Yield Guides';
-  $('#featuredGuides').innerHTML = prioritizedGuides.slice(0, 6).map(guideCardMarkup).join('');
+  $('#guidesSectionTitle').textContent = chosen.length ? `Guides for ${chosen.join(', ')}` : 'Guides';
+  $('#featuredGuides').innerHTML = prioritizedGuides.slice(0, 8).map(guideCardMarkup).join('');
 
-  const suggestions = CURRICULUM_SUGGESTIONS.filter((t) => !chosen.length || chosen.includes(t.field)).slice(0, 6);
-  $('#suggestionTitle').textContent = chosen.length ? `Topics · ${chosen.join(', ')}` : 'Suggested topics';
+  const suggestions = CURRICULUM_SUGGESTIONS.filter((t) => !chosen.length || chosen.includes(t.field)).slice(0, 8);
+  $('#suggestionTitle').textContent = chosen.length ? `Topics · ${chosen.join(', ')}` : 'Topics';
   $('#topicResults').innerHTML = suggestions.map(suggestedTopicCard).join('');
 }
 
